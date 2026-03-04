@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoForge AI — Configuração de APIs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg          : #0a0b0d;
+      --bg-card     : #111318;
+      --bg-input    : #0d0f14;
+      --border      : #1e2028;
+      --border-focus: #3d7fff;
+      --text        : #e8eaf0;
+      --text-dim    : #6b7280;
+      --text-muted  : #374151;
+      --accent      : #3d7fff;
+      --accent-glow : rgba(61,127,255,0.15);
+      --success     : #22c55e;
+      --danger      : #ef4444;
+      --warning     : #f59e0b;
+      --google      : #4285F4;
+      --openai      : #10a37f;
+      --anthropic   : #c96442;
+      --elevenlabs  : #6c57f5;
+      --runway      : #ff6b35;
+      --mureka      : #9333ea;
+      --stability   : #ff3c5f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10,11,13,0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+    .header-actions { display: flex; gap: 0.75rem; }
+    .btn-sm {
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-sm.primary:hover { opacity: 0.9; }
+
+    /* ─── Layout ─────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      flex: 1;
+      gap: 0;
+    }
+
+    /* Sidebar de navegação */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 57px;
+      height: calc(100vh - 57px);
+      overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      padding: 0 0.5rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+      position: relative;
+    }
+    .nav-item:hover { background: var(--bg-card); color: var(--text); }
+    .nav-item.active { background: var(--accent-glow); color: var(--accent); }
+    .nav-badge {
+      margin-left: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .nav-badge.ok     { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: var(--success); }
+    .nav-badge.error  { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--danger); }
+    .nav-badge.warn   { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--warning); }
+
+    /* ─── Main Content ────────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 860px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .page-desc {
+      color: var(--text-dim);
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    /* ─── API Card ────────────────────────────────────────────────── */
+    .api-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+    .api-card:hover { border-color: #2a2d38; }
+    .api-card.configured { border-left: 3px solid var(--success); }
+    .api-card.error { border-left: 3px solid var(--danger); }
+    .api-card.testing { border-left: 3px solid var(--warning); }
+
+    .api-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .api-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .api-info { flex: 1; }
+    .api-name { font-weight: 700; font-size: 0.95rem; }
+    .api-tasks { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+    .api-status-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-ok      { background: rgba(34,197,94,0.12); color: var(--success); border: 1px solid rgba(34,197,94,0.25); }
+    .badge-error   { background: rgba(239,68,68,0.12); color: var(--danger);  border: 1px solid rgba(239,68,68,0.25); }
+    .badge-testing { background: rgba(245,158,11,0.12); color: var(--warning); border: 1px solid rgba(245,158,11,0.25); }
+    .badge-empty   { background: rgba(107,114,128,0.1); color: var(--text-dim); border: 1px solid var(--border); }
+
+    /* Form fields */
+    .field-row { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .field { flex: 1; }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.875rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--border-focus); }
+    .field input.input-masked { letter-spacing: 0.12em; }
+    .field .hint {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .field .hint a { color: var(--accent); text-decoration: none; }
+    .field .hint a:hover { text-decoration: underline; }
+
+    /* Action row */
+    .api-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-test {
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-test:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-test:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-save {
+      padding: 0.45rem 1.1rem;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      transition: opacity 0.2s;
+    }
+    .btn-save:hover { opacity: 0.9; }
+    .test-result {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      flex: 1;
+    }
+    .test-result.ok    { color: var(--success); }
+    .test-result.error { color: var(--danger); }
+
+    /* ─── Dashboard de Status ─────────────────────────────────────── */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .status-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .status-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-ok    { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot-error { background: var(--danger); }
+    .dot-warn  { background: var(--warning); }
+    .dot-empty { background: var(--text-muted); }
+    .status-name { font-size: 0.85rem; font-weight: 700; }
+    .status-meta { font-size: 0.72rem; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+    .status-latency { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+
+    /* ─── Usage Stats ─────────────────────────────────────────────── */
+    .usage-table { width: 100%; border-collapse: collapse; }
+    .usage-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      padding: 0.6rem 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+    }
+    .usage-table td {
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'DM Mono', monospace;
+    }
+    .usage-table tr:last-child td { border-bottom: none; }
+    .usage-table tr:hover td { background: var(--bg-card); }
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .progress-fill.warn   { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+
+    /* ─── Toast ───────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      animation: slideIn 0.2s ease;
+      min-width: 240px;
+    }
+    .toast.ok    { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+    /* ─── Separador de seção ──────────────────────────────────────── */
+    .section-sep {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2rem 0 1.5rem;
+    }
+    .section-sep h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+    .section-sep hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+
+    /* ─── Alert box ───────────────────────────────────────────────── */
+    .alert {
+      padding: 0.875rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      line-height: 1.5;
+    }
+    .alert.info    { background: rgba(61,127,255,0.1); border: 1px solid rgba(61,127,255,0.2); color: #93bbff; }
+    .alert.success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); color: #86efac; }
+    .alert.warn    { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+
+    /* ─── Mobile ──────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .header  { padding: 1rem; }
+      .main    { padding: 1.25rem; }
+      .field-row { flex-direction: column; }
+      .status-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">Video<span>Forge</span> AI</div>
+    <div class="header-actions">
+      <a href="index.html" class="btn-sm">← Voltar ao App</a>
+      <button class="btn-sm primary" onclick="saveAllKeys()">💾 Salvar Tudo</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- Sidebar navegação -->
+    <nav class="sidebar">
+      <div class="sidebar-label">Configuração</div>
+      <button class="nav-item active" onclick="showPage('status')" id="nav-status">
+        📡 Status Geral
+        <span class="nav-badge" id="badge-status">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('google')" id="nav-google">
+        🔵 Google APIs
+        <span class="nav-badge" id="badge-google">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('openai')" id="nav-openai">
+        🟢 OpenAI
+        <span class="nav-badge" id="badge-openai">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('anthropic')" id="nav-anthropic">
+        🟠 Anthropic
+        <span class="nav-badge" id="badge-anthropic">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('media')" id="nav-media">
+        🎬 Mídia & Áudio
+        <span class="nav-badge" id="badge-media">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('usage')" id="nav-usage">
+        📊 Uso & Custo
+      </button>
+
+      <div class="sidebar-label" style="margin-top: 2rem;">Ações</div>
+      <button class="nav-item" onclick="testAllAPIs()">🧪 Testar Todas</button>
+      <button class="nav-item" onclick="exportConfig()">📤 Exportar Config</button>
+      <button class="nav-item" onclick="clearAllKeys()">🗑️ Limpar Tudo</button>
+    </nav>
+
+    <!-- Content -->
+    <main class="main">
+
+      <!-- ── Página: Status Geral ── -->
+      <div class="page active" id="page-status">
+        <h1 class="page-title">📡 Status das APIs</h1>
+        <p class="page-desc">Visão geral de todas as APIs configuradas e sua disponibilidade em tempo real.</p>
+
+        <div class="alert info">
+          <span>ℹ️</span>
+          <div>As chaves são criptografadas com AES-256-GCM antes de serem salvas no localStorage do navegador. Elas são enviadas ao backend apenas quando necessário para cada etapa do workflow.</div>
+        </div>
+
+        <div class="status-grid" id="status-grid">
+          <!-- Preenchido dinamicamente por auth.js -->
+          <div class="status-card"><div class="status-name">Carregando...</div></div>
+        </div>
+
+        <div class="section-sep"><h3>Capacidades Disponíveis</h3><hr></div>
+        <div id="capabilities-panel" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;"></div>
+      </div>
+
+      <!-- ── Página: Google APIs ── -->
+      <div class="page" id="page-google">
+        <h1 class="page-title">🔵 Google APIs</h1>
+        <p class="page-desc">Google é o stack primário do VideoForge — Gemini (texto), Imagen 3 (imagens), Cloud TTS (narração) e Vision (qualidade).</p>
+
+        <div class="alert success">
+          <span>✅</span>
+          <div><strong>Uma única chave de projeto</strong> permite acesso ao Gemini (AI Studio) + todas as APIs Cloud (Imagen, TTS, Vision) com Service Account.</div>
+        </div>
+
+        <!-- Gemini (AI Studio) -->
+        <div class="api-card" id="card-gemini">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(66,133,244,0.15);">🤖</div>
+            <div class="api-info">
+              <div class="api-name">Google Gemini 2.0 Flash</div>
+              <div class="api-tasks">Etapas 1, 2, 5 — expansão de prompt, storyboard, script de narração</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-gemini">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key (Google AI Studio)</label>
+              <input type="password" id="key-gemini" placeholder="AIzaSy..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('gemini')">
+              <div class="hint">
+                🔗 Obtenha em <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>
+                — gratuito com limites generosos
+              </div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('gemini')" id="btn-test-gemini">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('gemini')">Salvar</button>
+            <span class="test-result" id="result-gemini"></span>
+          </div>
+        </div>
+
+        <!-- Google Cloud (Service Account) -->
+        <div class="api-card" id="card-google-cloud">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(66,133,244,0.15);">☁️</div>
+            <div class="api-info">
+              <div class="api-name">Google Cloud (Service Account)</div>
+              <div class="api-tasks">Imagen 3 (imagens) · Cloud TTS (narração) · Vision API (qualidade)</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-google-cloud">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Project ID</label>
+              <input type="text" id="key-gcloud-project" placeholder="meu-projeto-123456"
+                     oninput="markDirty('google-cloud')">
+              <div class="hint">🔗 <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → Selecionar projeto</div>
+            </div>
+            <div class="field">
+              <label>Região (Vertex AI)</label>
+              <select id="key-gcloud-region" onchange="markDirty('google-cloud')">
+                <option value="us-central1">us-central1 (padrão)</option>
+                <option value="us-east4">us-east4</option>
+                <option value="europe-west4">europe-west4</option>
+                <option value="asia-northeast1">asia-northeast1</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Service Account JSON (cole o conteúdo completo)</label>
+              <textarea id="key-gcloud-json" rows="4" placeholder='{"type": "service_account", "project_id": "...", ...}'
+                        style="resize: vertical;" oninput="markDirty('google-cloud')"></textarea>
+              <div class="hint">
+                🔗 <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank">IAM → Service Accounts</a>
+                → Criar chave → JSON · Necessário: roles Vertex AI User + Cloud TTS + Vision
+              </div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('google-cloud')" id="btn-test-google-cloud">⚡ Testar Tudo</button>
+            <button class="btn-save" onclick="saveKey('google-cloud')">Salvar</button>
+            <span class="test-result" id="result-google-cloud"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Página: OpenAI ── -->
+      <div class="page" id="page-openai">
+        <h1 class="page-title">🟢 OpenAI</h1>
+        <p class="page-desc">Fallback para processamento de texto (GPT-4o), imagens (DALL-E 3) e narração (TTS).</p>
+
+        <div class="api-card" id="card-openai">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(16,163,127,0.15);">🧠</div>
+            <div class="api-info">
+              <div class="api-name">OpenAI (GPT-4o + DALL-E 3 + TTS)</div>
+              <div class="api-tasks">Fallback etapas 1, 2, 3, 5 — uma chave para todos os modelos</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-openai">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-openai" placeholder="sk-..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('openai')">
+              <div class="hint">🔗 <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a></div>
+            </div>
+            <div class="field">
+              <label>Organização (opcional)</label>
+              <input type="text" id="key-openai-org" placeholder="org-..." oninput="markDirty('openai')">
+              <div class="hint">Necessário apenas para contas corporativas</div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('openai')" id="btn-test-openai">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('openai')">Salvar</button>
+            <span class="test-result" id="result-openai"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Página: Anthropic ── -->
+      <div class="page" id="page-anthropic">
+        <h1 class="page-title">🟠 Anthropic Claude</h1>
+        <p class="page-desc">Claude 3.5 Sonnet como alternativa de alta qualidade para geração de texto e storyboards.</p>
+
+        <div class="api-card" id="card-anthropic">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(201,100,66,0.15);">🧡</div>
+            <div class="api-info">
+              <div class="api-name">Anthropic Claude 3.5 Sonnet</div>
+              <div class="api-tasks">Fallback etapas 1, 2 — excelente para narrativas longas</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-anthropic">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-anthropic" placeholder="sk-ant-..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('anthropic')">
+              <div class="hint">🔗 <a href="https://console.anthropic.com/account/keys" target="_blank">console.anthropic.com</a></div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('anthropic')" id="btn-test-anthropic">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('anthropic')">Salvar</button>
+            <span class="test-result" id="result-anthropic"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Página: Mídia & Áudio ── -->
+      <div class="page" id="page-media">
+        <h1 class="page-title">🎬 Mídia & Áudio</h1>
+        <p class="page-desc">APIs de animação de vídeo, narração expressiva e música instrumental.</p>
+
+        <!-- ElevenLabs -->
+        <div class="api-card" id="card-elevenlabs">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(108,87,245,0.15);">🎙️</div>
+            <div class="api-info">
+              <div class="api-name">ElevenLabs TTS</div>
+              <div class="api-tasks">Etapa 5 — narração expressiva, 100+ vozes, 29 idiomas</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-elevenlabs">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-elevenlabs" placeholder="..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('elevenlabs')">
+              <div class="hint">🔗 <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank">elevenlabs.io</a> — plano gratuito: 10.000 chars/mês</div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('elevenlabs')" id="btn-test-elevenlabs">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('elevenlabs')">Salvar</button>
+            <span class="test-result" id="result-elevenlabs"></span>
+          </div>
+        </div>
+
+        <!-- Runway -->
+        <div class="api-card" id="card-runway">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(255,107,53,0.15);">🎥</div>
+            <div class="api-info">
+              <div class="api-name">Runway Gen-3 Turbo</div>
+              <div class="api-tasks">Etapa 4 — animação de imagens em vídeo (5-10s por cena)</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-runway">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-runway" placeholder="..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('runway')">
+              <div class="hint">🔗 <a href="https://app.runwayml.com/settings" target="_blank">app.runwayml.com</a> — $15 de créditos grátis</div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('runway')" id="btn-test-runway">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('runway')">Salvar</button>
+            <span class="test-result" id="result-runway"></span>
+          </div>
+        </div>
+
+        <!-- Mureka -->
+        <div class="api-card" id="card-mureka">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(147,51,234,0.15);">🎵</div>
+            <div class="api-info">
+              <div class="api-name">Mureka (Música Instrumental)</div>
+              <div class="api-tasks">Etapa 6 — trilha sonora instrumental gerada por IA</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-mureka">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-mureka" placeholder="..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('mureka')">
+              <div class="hint">🔗 <a href="https://mureka.ai" target="_blank">mureka.ai</a></div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('mureka')" id="btn-test-mureka">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('mureka')">Salvar</button>
+            <span class="test-result" id="result-mureka"></span>
+          </div>
+        </div>
+
+        <!-- Stability AI -->
+        <div class="api-card" id="card-stability">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(255,60,95,0.15);">🎨</div>
+            <div class="api-info">
+              <div class="api-name">Stability AI (SDXL)</div>
+              <div class="api-tasks">Etapa 3 — fallback para geração de imagens</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-stability">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Key</label>
+              <input type="password" id="key-stability" placeholder="sk-..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('stability')">
+              <div class="hint">🔗 <a href="https://platform.stability.ai/account/keys" target="_blank">platform.stability.ai</a></div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('stability')" id="btn-test-stability">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('stability')">Salvar</button>
+            <span class="test-result" id="result-stability"></span>
+          </div>
+        </div>
+
+        <!-- Replicate -->
+        <div class="api-card" id="card-replicate">
+          <div class="api-header">
+            <div class="api-icon" style="background: rgba(99,102,241,0.15);">🔁</div>
+            <div class="api-info">
+              <div class="api-name">Replicate (Flux, SVD)</div>
+              <div class="api-tasks">Etapas 3, 4 — imagens e animação via modelos open source</div>
+            </div>
+            <div class="api-status-badge badge-empty" id="status-replicate">○ Não testado</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>API Token</label>
+              <input type="password" id="key-replicate" placeholder="r8_..." class="input-masked"
+                     autocomplete="off" oninput="markDirty('replicate')">
+              <div class="hint">🔗 <a href="https://replicate.com/account/api-tokens" target="_blank">replicate.com</a> — pague por uso, sem assinatura</div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn-test" onclick="testAPI('replicate')" id="btn-test-replicate">⚡ Testar</button>
+            <button class="btn-save" onclick="saveKey('replicate')">Salvar</button>
+            <span class="test-result" id="result-replicate"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Página: Uso & Custo ── -->
+      <div class="page" id="page-usage">
+        <h1 class="page-title">📊 Uso & Custo Estimado</h1>
+        <p class="page-desc">Histórico de chamadas por API e estimativa de custo para próximos projetos.</p>
+
+        <div id="usage-content">
+          <table class="usage-table">
+            <thead>
+              <tr>
+                <th>API</th>
+                <th>Calls Hoje</th>
+                <th>Total</th>
+                <th>Custo Total</th>
+                <th>Quota Diária</th>
+              </tr>
+            </thead>
+            <tbody id="usage-tbody">
+              <tr><td colspan="5" style="color: var(--text-dim); text-align: center; padding: 2rem;">Carregando dados de uso...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-sep"><h3>Estimativa de Custo — Novo Projeto</h3><hr></div>
+        <div id="cost-estimator">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div class="field">
+              <label>Número de cenas</label>
+              <input type="number" id="est-scenes" value="8" min="1" max="100" oninput="updateEstimate()">
+            </div>
+            <div class="field">
+              <label>Duração (segundos)</label>
+              <input type="number" id="est-duration" value="60" min="30" max="700" oninput="updateEstimate()">
+            </div>
+          </div>
+          <div id="cost-breakdown" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; font-family: 'DM Mono', monospace; font-size: 0.78rem; line-height: 2;">
+            Calculando...
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

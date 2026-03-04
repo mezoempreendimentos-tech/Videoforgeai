@@ -1,0 +1,211 @@
+// VideoForge AI — Prisma Schema
+// ══════════════════════════════
+// Database schema for projects, workflow steps, and generated assets.
+//
+// To apply: npx prisma migrate dev --name add_animation_music_assets
+// To generate client: npx prisma generate
+//
+// NOTE: VideoForge uses a flat-file JSON database by default.
+// This Prisma schema is provided for production deployments requiring
+// a proper relational database (PostgreSQL recommended).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ════════════════════════════════════════════════════════
+// PROJECT
+// ════════════════════════════════════════════════════════
+
+model Project {
+  id          String    @id @default(cuid())
+  title       String
+  status      String    @default("draft")   // draft | running | completed | failed
+  prompt      String    @db.Text
+  audience    String?                        // children | teenagers | adults
+  durationSec Int
+  format      String    @default("16:9")    // 16:9 | 9:16 | 1:1 | 4:3
+  animated    Boolean   @default(false)
+  hasNarration Boolean  @default(false)
+  hasMusic    Boolean   @default(true)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  outputDir   String?   // Absolute path to output directory
+  finalVideo  String?   // Path to final compiled video
+
+  // Relations
+  stepRuns    StepRun[]
+  assets      Asset[]
+
+  @@map("projects")
+}
+
+// ════════════════════════════════════════════════════════
+// STEP RUN
+// ════════════════════════════════════════════════════════
+
+model StepRun {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  stepNumber  Int                          // 1-7
+  stepName    String                       // prompt | storyboard | images | animation | narration | music | compilation
+  status      String    @default("pending") // pending | running | completed | failed | skipped | cancelled
+
+  // API tracking
+  apiUsed     String?                      // gemini | runway | pika | mureka | udio | ffmpeg | etc.
+  apiProvider String?                      // google | openai | anthropic | runway | pika | mureka
+  fallback    Boolean   @default(false)    // true if primary API failed and fallback was used
+  attemptLog  Json?                        // Array of attempt records with provider, status, error, elapsed
+
+  // Animation-specific (Step 4)
+  animationApi    String?                  // runway | pika | static
+  animationModel  String?                  // gen3a_turbo | pika-v1
+  sceneCount      Int?
+  animationDuration Float?                 // seconds per scene clip
+
+  // Music-specific (Step 6)
+  musicApi        String?                  // mureka | udio | none
+  musicModel      String?                  // mureka-v3 | udio-v1
+  musicTrackCount Int?
+  musicDuration   Float?                   // total music duration
+  musicStyle      String?                  // epic | peaceful | etc.
+  musicAudience   String?                  // children | teenagers | adults
+
+  // Timing
+  startedAt   DateTime?
+  completedAt DateTime?
+  elapsedMs   Int?
+
+  // Output
+  outputFiles Json?     // Array of { file, type, sizeBytes }
+  errorLog    String?   @db.Text
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("step_runs")
+  @@index([projectId])
+  @@index([stepNumber])
+  @@index([status])
+}
+
+// ════════════════════════════════════════════════════════
+// ASSET
+// ════════════════════════════════════════════════════════
+
+model Asset {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  type        String                        // scene_image | scene_animation | narration | music | final_video
+  file        String                        // Absolute path on disk
+  filename    String
+  provider    String?                       // google-imagen | runway | pika | mureka | udio | elevenlabs | ffmpeg
+  mimeType    String?                       // audio/mpeg | video/mp4 | image/png
+
+  sceneNumber Int?                          // For scene-specific assets (images, animations)
+  fileSizeBytes Int?
+
+  // Audio-specific metadata
+  audioDuration   Float?
+  audioBitrate    Int?
+  audioCodec      String?
+  audioSampleRate Int?
+  audioChannels   Int?
+
+  // Video-specific metadata
+  videoWidth    Int?
+  videoHeight   Int?
+  videoFps      Float?
+  videoCodec    String?
+  videoDuration Float?
+  videoHasAudio Boolean @default(false)
+
+  // Generation metadata
+  prompt        String? @db.Text           // Prompt used to generate this asset
+  model         String?                    // Model identifier
+  generationId  String?                    // API job/task ID
+
+  // Polling tracking
+  pollingAttempts Int?
+  pollingElapsedMs Int?
+
+  fallback      Boolean @default(false)    // Was this generated by a fallback API?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("assets")
+  @@index([projectId])
+  @@index([type])
+  @@index([sceneNumber])
+  @@index([provider])
+}
+
+// ════════════════════════════════════════════════════════
+// API KEY (encrypted storage)
+// ════════════════════════════════════════════════════════
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  provider    String    @unique              // mureka | runway | pika | openai | google | etc.
+  encryptedKey String   @db.Text
+  isValid     Boolean   @default(true)
+  lastTested  DateTime?
+  lastUsed    DateTime?
+  lastError   String?
+
+  // Quota tracking
+  dailyUsage  Int       @default(0)
+  monthlyUsage Int      @default(0)
+  quotaReset  DateTime?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("api_keys")
+}
+
+// ════════════════════════════════════════════════════════
+// API USAGE LOG
+// ════════════════════════════════════════════════════════
+
+model ApiUsageLog {
+  id          String    @id @default(cuid())
+  provider    String
+  projectId   String?
+  stepRun     String?
+
+  operation   String                        // generate_music | animate_scene | expand_prompt | etc.
+  model       String?
+  status      String                        // success | failed | timeout | cancelled
+  errorCode   String?
+  errorMessage String?
+
+  // Costs
+  estimatedCost Float?                      // USD estimate
+  tokenCount    Int?                        // For text APIs
+  creditsUsed   Float?                      // For credit-based APIs (Mureka)
+
+  // Timing
+  requestMs   Int?                          // API latency
+  totalMs     Int?                          // Including polling
+
+  createdAt   DateTime  @default(now())
+
+  @@map("api_usage_logs")
+  @@index([provider])
+  @@index([projectId])
+  @@index([createdAt])
+}

@@ -1,0 +1,88 @@
+{
+  "_comment": "VideoForge AI — Quick Start Example",
+  "_description": "Minimal configuration to test the full pipeline in under 5 minutes. Uses Google-only APIs (stages 1-3 and 5) with static images (no Runway) and no music generation.",
+  "_instructions": [
+    "1. Ensure at least GOOGLE_API_KEY is set in your .env file",
+    "2. POST this JSON to http://localhost:3000/api/workflow/start",
+    "3. Watch progress via WebSocket or check GET /api/projects/{id}"
+  ],
+
+  "project": {
+    "name": "Quick Start: Magical Forest",
+    "prompt": "A child discovers a hidden door in a magical forest",
+    "config": {
+      "duration": 30,
+      "format": "16:9",
+      "audience": "children",
+      "animation": "static",
+      "audio": {
+        "narration": true,
+        "music": false
+      },
+      "mode": "auto"
+    }
+  },
+
+  "apiSelections": {
+    "step1": "google-gemini",
+    "step2": "google-gemini",
+    "step3": "google-imagen",
+    "step4": "skip",
+    "step5": "google-tts",
+    "step6": "skip",
+    "step7": "ffmpeg"
+  },
+
+  "expectedOutput": {
+    "scenes": 4,
+    "estimatedDurationMinutes": 2,
+    "estimatedCostUSD": 0.14,
+    "files": [
+      "uploads/video/{projectId}/video_final.mp4",
+      "uploads/audio/{projectId}/narration.mp3"
+    ]
+  },
+
+  "curlExample": {
+    "_note": "Copy and run this command after starting the server",
+    "command": "curl -X POST http://localhost:3000/api/workflow/start -H 'Content-Type: application/json' -d @examples/quick-start.json"
+  },
+
+  "stagesExplained": {
+    "1_prompt_expansion": {
+      "api": "Google Gemini 2.0 Flash",
+      "input": "A child discovers a hidden door in a magical forest",
+      "expectedOutput": "A richly detailed narrative expanding the prompt with visual style, tone, character details, and scene structure..."
+    },
+    "2_storyboard": {
+      "api": "Google Gemini 2.0 Flash",
+      "scenesCount": 4,
+      "secondsPerScene": 7.5,
+      "note": "4 scenes × 7.5s = 30s total"
+    },
+    "3_image_generation": {
+      "api": "Google Imagen 3",
+      "imagesCount": 4,
+      "format": "1920×1080 (16:9)",
+      "style": "Soft watercolor illustration, warm colors, child-friendly"
+    },
+    "4_animation": {
+      "status": "SKIPPED",
+      "reason": "animation: static — FFmpeg creates slideshow at stage 7"
+    },
+    "5_narration": {
+      "api": "Google Cloud TTS Neural2",
+      "voice": "en-US-Neural2-F",
+      "output": "narration.mp3 (30s)"
+    },
+    "6_music": {
+      "status": "SKIPPED",
+      "reason": "audio.music: false"
+    },
+    "7_compilation": {
+      "tool": "FFmpeg (local, free)",
+      "process": "4 images × 7.5s slideshow + narration.mp3 → video_final.mp4",
+      "output": "video_final.mp4 (30s, 16:9, ~15 MB)"
+    }
+  }
+}

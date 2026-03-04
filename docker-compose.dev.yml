@@ -1,0 +1,127 @@
+version: '3.9'
+
+# ============================================================
+# VideoForge AI — Docker Compose (Development)
+# Usage: docker-compose -f docker-compose.dev.yml up -d
+# Includes: hot-reload, exposed ports, debug mode
+# ============================================================
+
+services:
+
+  # ─── Application (Development) ───────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder          # Use builder stage for dev tools
+    container_name: videoforge-app-dev
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+      - "9229:9229"            # Node.js debugger port
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://videoforge:devpassword@postgres:5432/videoforge_dev
+      REDIS_URL: redis://redis:6379
+      ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:-dev-secret-change-in-production-32ch}
+      # API Keys from .env
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_CLOUD_PROJECT_ID: ${GOOGLE_CLOUD_PROJECT_ID:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      RUNWAY_API_KEY: ${RUNWAY_API_KEY:-}
+      PIKA_API_KEY: ${PIKA_API_KEY:-}
+      MUREKA_API_KEY: ${MUREKA_API_KEY:-}
+      UDIO_API_KEY: ${UDIO_API_KEY:-}
+      STABILITY_API_KEY: ${STABILITY_API_KEY:-}
+      # Development extras
+      LOG_LEVEL: debug
+      SIMULATE_SLOW_APIS: false
+    volumes:
+      # Mount source for hot-reload (nodemon watches for changes)
+      - .:/app
+      - /app/node_modules       # Prevent overriding container's node_modules
+      - uploads:/app/uploads
+      - logs:/app/logs
+    command: npm run dev        # Uses nodemon
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - videoforge-dev-net
+
+  # ─── PostgreSQL (Development) ─────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: videoforge-postgres-dev
+    restart: unless-stopped
+    ports:
+      - "5432:5432"            # Exposed for local DB tools (TablePlus, DBeaver)
+    environment:
+      POSTGRES_USER: videoforge
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: videoforge_dev
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./docker/postgres.init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - videoforge-dev-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U videoforge -d videoforge_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis (Development) ──────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: videoforge-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"            # Exposed for Redis CLI / Redis Insight
+    volumes:
+      - redis-dev-data:/data
+    networks:
+      - videoforge-dev-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis Commander (Dev UI) ─────────────────────────────
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: videoforge-redis-ui
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    depends_on:
+      - redis
+    networks:
+      - videoforge-dev-net
+    profiles:
+      - tools                  # Only starts with: docker-compose --profile tools up
+
+# ─── Volumes ──────────────────────────────────────────────
+volumes:
+  uploads:
+    driver: local
+  logs:
+    driver: local
+  postgres-dev-data:
+    driver: local
+  redis-dev-data:
+    driver: local
+
+# ─── Networks ─────────────────────────────────────────────
+networks:
+  videoforge-dev-net:
+    driver: bridge

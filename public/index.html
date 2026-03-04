@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoForge AI — Gerador de Vídeos com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════
+       BARRA LATERAL
+  ══════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navegação principal">
+
+    <!-- Logo -->
+    <div class="sidebar__logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="url(#logo-grad)"/>
+          <polygon points="11,8 21,14 11,20" fill="white"/>
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28">
+              <stop stop-color="#7c6af7"/>
+              <stop offset="1" stop-color="#3ecfb2"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">VideoForge<span class="logo-ai">AI</span></span>
+    </div>
+
+    <!-- Indicador de conexão -->
+    <div class="sidebar__connection">
+      <div id="vf-connection-indicator" title="Status da conexão com o backend">
+        <div class="vf-connection-indicator vf-connection-indicator--connecting">
+          <span class="vf-connection-indicator__dot"></span>
+          <span>Conectando…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="sidebar__nav" role="list">
+      <button class="nav-item nav-item--active" data-page="new-project" role="listitem">
+        <span class="nav-icon" aria-hidden="true">✦</span>
+        <span class="nav-label">Novo Projeto</span>
+      </button>
+      <button class="nav-item" data-page="pipeline" role="listitem">
+        <span class="nav-icon" aria-hidden="true">◈</span>
+        <span class="nav-label">Pipeline</span>
+        <span class="nav-badge" id="nav-badge-pipeline" style="display:none">0</span>
+      </button>
+      <button class="nav-item" data-page="projects" role="listitem">
+        <span class="nav-icon" aria-hidden="true">◉</span>
+        <span class="nav-label">Projetos</span>
+      </button>
+      <button class="nav-item" data-page="apis" role="listitem">
+        <span class="nav-icon" aria-hidden="true">⬡</span>
+        <span class="nav-label">APIs</span>
+        <span class="nav-badge nav-badge--warning" id="nav-badge-apis" style="display:none">!</span>
+      </button>
+      <button class="nav-item" data-page="history" role="listitem">
+        <span class="nav-icon" aria-hidden="true">⟳</span>
+        <span class="nav-label">Histórico</span>
+      </button>
+      <button class="nav-item" data-page="settings" role="listitem">
+        <span class="nav-icon" aria-hidden="true">⚙</span>
+        <span class="nav-label">Configurações</span>
+      </button>
+    </nav>
+
+    <!-- Atalho para configuração de APIs -->
+    <div class="sidebar__footer">
+      <a href="api-config.html" class="sidebar-link" target="_blank" rel="noopener">
+        <span aria-hidden="true">🔑</span>
+        <span>Gerenciar Chaves de API</span>
+      </a>
+      <a href="../docs/API_SETUP.md" class="sidebar-link" target="_blank" rel="noopener">
+        <span aria-hidden="true">📖</span>
+        <span>Guia de Configuração</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════
+       CONTEÚDO PRINCIPAL
+  ══════════════════════════════════════════════════ -->
+  <main class="main-content" id="main-content">
+
+    <!-- ── CABEÇALHO GLOBAL ────────────────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <div class="topbar__left">
+        <h1 class="topbar__title" id="page-title">Novo Projeto</h1>
+        <span class="topbar__subtitle" id="page-subtitle">Configure e inicie a geração de vídeo com IA</span>
+      </div>
+      <div class="topbar__actions">
+        <div id="vf-pipeline-mini" class="pipeline-mini" style="display:none"></div>
+        <button class="topbar-btn topbar-btn--ghost" id="btn-abort" style="display:none"
+                title="Abortar workflow em andamento">
+          <span aria-hidden="true">■</span> Abortar
+        </button>
+        <button class="topbar-btn topbar-btn--primary" id="btn-generate"
+                aria-label="Iniciar geração de vídeo">
+          <span class="btn-icon" aria-hidden="true">▷</span>
+          <span>Gerar Vídeo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── ÁREA DE PÁGINAS ────────────────────────────────────────── -->
+    <div class="pages-container">
+
+      <!-- ══ PÁGINA: NOVO PROJETO ══════════════════════════════════ -->
+      <section class="page page--active" id="page-new-project" aria-label="Novo projeto">
+
+        <div class="new-project-layout">
+
+          <!-- Coluna esquerda: formulário -->
+          <div class="form-column">
+
+            <!-- Prompt -->
+            <div class="form-card">
+              <div class="form-card__header">
+                <span class="form-card__icon" aria-hidden="true">✦</span>
+                <div>
+                  <h2 class="form-card__title">Prompt do Projeto</h2>
+                  <p class="form-card__desc">Descreva o vídeo em linguagem natural. O agente irá expandir em detalhes completos.</p>
+                </div>
+              </div>
+              <div class="form-card__body">
+                <div class="field">
+                  <label for="field-name" class="field__label">Nome do Projeto</label>
+                  <input type="text" id="field-name" class="field__input"
+                         placeholder="Ex: O Guardião da Floresta"
+                         value="Novo Vídeo IA">
+                </div>
+                <div class="field">
+                  <label for="field-prompt" class="field__label">
+                    Prompt Principal
+                    <span class="field__counter"><span id="prompt-count">0</span>/2000</span>
+                  </label>
+                  <textarea id="field-prompt" class="field__textarea" rows="6"
+                            maxlength="2000"
+                            placeholder="Descreva o tema, tom e elementos que deseja no vídeo. Ex: Um conto sobre um guardião mágico da floresta que protege os animais de uma ameaça industrial…"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parâmetros de vídeo -->
+            <div class="form-card">
+              <div class="form-card__header">
+                <span class="form-card__icon" aria-hidden="true">◈</span>
+                <div>
+                  <h2 class="form-card__title">Parâmetros do Vídeo</h2>
+                  <p class="form-card__desc">Configure o formato, duração e tipo de conteúdo.</p>
+                </div>
+              </div>
+              <div class="form-card__body">
+                <div class="params-grid">
+                  <!-- Formato -->
+                  <div class="field">
+                    <label class="field__label">Formato</label>
+                    <div class="format-selector" role="radiogroup" aria-label="Formato de vídeo">
+                      <button class="format-btn format-btn--active" data-format="16:9" role="radio" aria-checked="true">
+                        <span class="format-icon format-icon--wide" aria-hidden="true"></span>
+                        <span>16:9</span>
+                      </button>
+                      <button class="format-btn" data-format="9:16" role="radio" aria-checked="false">
+                        <span class="format-icon format-icon--tall" aria-hidden="true"></span>
+                        <span>9:16</span>
+                      </button>
+                      <button class="format-btn" data-format="1:1" role="radio" aria-checked="false">
+                        <span class="format-icon format-icon--square" aria-hidden="true"></span>
+                        <span>1:1</span>
+                      </button>
+                      <button class="format-btn" data-format="4:3" role="radio" aria-checked="false">
+                        <span class="format-icon format-icon--classic" aria-hidden="true"></span>
+                        <span>4:3</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Duração -->
+                  <div class="field">
+                    <label for="field-duration" class="field__label">
+                      Duração
+                      <span class="field__hint" id="scene-count-hint"></span>
+                    </label>
+                    <select id="field-duration" class="field__select">
+                      <option value="30">30 segundos (~4 cenas)</option>
+                      <option value="60" selected>60 segundos (~8 cenas)</option>
+                      <option value="90">90 segundos (~11 cenas)</option>
+                      <option value="120">120 segundos (~15 cenas)</option>
+                      <option value="179">179 segundos (~22 cenas)</option>
+                      <option value="300">300 segundos (~38 cenas)</option>
+                      <option value="500">500 segundos (~63 cenas)</option>
+                      <option value="700">700 segundos (~88 cenas)</option>
+                    </select>
+                  </div>
+
+                  <!-- Animação -->
+                  <div class="field">
+                    <label class="field__label">Tipo de Animação</label>
+                    <div class="toggle-group" role="radiogroup" aria-label="Tipo de animação">
+                      <button class="toggle-btn toggle-btn--active" data-animation="static" role="radio" aria-checked="true">
+                        <span aria-hidden="true">◻</span> Estática
+                      </button>
+                      <button class="toggle-btn" data-animation="dynamic" role="radio" aria-checked="false">
+                        <span aria-hidden="true">▷</span> Dinâmica
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Áudio -->
+                  <div class="field">
+                    <label class="field__label">Opções de Áudio</label>
+                    <div class="toggle-group" role="radiogroup" aria-label="Opções de áudio">
+                      <button class="toggle-btn toggle-btn--active" data-audio="both" role="radio" aria-checked="true">
+                        <span aria-hidden="true">♬</span> Ambos
+                      </button>
+                      <button class="toggle-btn" data-audio="narration" role="radio" aria-checked="false">
+                        <span aria-hidden="true">♪</span> Narração
+                      </button>
+                      <button class="toggle-btn" data-audio="music" role="radio" aria-checked="false">
+                        <span aria-hidden="true">♫</span> Música
+                      </button>
+                      <button class="toggle-btn" data-audio="none" role="radio" aria-checked="false">
+                        <span aria-hidden="true">◻</span> Nenhum
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Idioma -->
+                  <div class="field">
+                    <label for="field-lang" class="field__label">Idioma da Narração</label>
+                    <select id="field-lang" class="field__select">
+                      <option value="pt-BR">Português (Brasil)</option>
+                      <option value="en-US">English (US)</option>
+                      <option value="es-ES">Español (España)</option>
+                      <option value="fr-FR">Français</option>
+                      <option value="de-DE">Deutsch</option>
+                      <option value="ja-JP">日本語</option>
+                    </select>
+                  </div>
+
+                  <!-- Modo automático -->
+                  <div class="field">
+                    <label class="field__label">Modo de Execução</label>
+                    <div class="auto-mode-toggle" role="group">
+                      <label class="switch-label" for="auto-mode-toggle">
+                        <input type="checkbox" id="auto-mode-toggle" role="switch" aria-checked="false">
+                        <span class="switch-track" aria-hidden="true">
+                          <span class="switch-thumb"></span>
+                        </span>
+                        <span class="switch-text">
+                          <span id="auto-mode-label">Manual</span>
+                          <span class="switch-hint">Revisar cada etapa individualmente</span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Seleção de APIs por etapa -->
+            <div class="form-card" id="api-selection-card">
+              <div class="form-card__header">
+                <span class="form-card__icon" aria-hidden="true">⬡</span>
+                <div>
+                  <h2 class="form-card__title">APIs por Etapa</h2>
+                  <p class="form-card__desc">Selecione qual API usar em cada etapa. Apenas APIs compatíveis são exibidas.</p>
+                </div>
+              </div>
+              <div class="form-card__body">
+                <div class="api-steps-grid" id="api-steps-grid">
+                  <!-- Gerado por JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Coluna direita: resumo e estimativas -->
+          <div class="summary-column">
+
+            <!-- Resumo do projeto -->
+            <div class="summary-card">
+              <div class="summary-card__header">
+                <h3 class="summary-card__title">Resumo do Projeto</h3>
+              </div>
+              <div class="summary-card__body" id="project-summary">
+                <div class="summary-row">
+                  <span class="summary-label">Formato</span>
+                  <span class="summary-value" id="sum-format">16:9</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Duração</span>
+                  <span class="summary-value" id="sum-duration">60s</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Cenas</span>
+                  <span class="summary-value" id="sum-scenes">~8</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Animação</span>
+                  <span class="summary-value" id="sum-animation">Estática</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Áudio</span>
+                  <span class="summary-value" id="sum-audio">Narração + Música</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Modo</span>
+                  <span class="summary-value" id="sum-mode">Manual</span>
+                </div>
+                <hr class="summary-divider">
+                <div class="summary-row summary-row--total">
+                  <span class="summary-label">Custo Estimado</span>
+                  <span class="summary-value summary-value--cost" id="sum-cost">~$0.35</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Tempo Estimado</span>
+                  <span class="summary-value" id="sum-time">~4 min</span>
+                </div>
+              </div>
+              <div class="summary-card__footer">
+                <button class="btn btn--primary full-width" id="btn-generate-bottom"
+                        aria-label="Iniciar geração">
+                  <span aria-hidden="true">▷</span> Iniciar Geração
+                </button>
+              </div>
+            </div>
+
+            <!-- Etapas ativas -->
+            <div class="summary-card" id="active-steps-card">
+              <div class="summary-card__header">
+                <h3 class="summary-card__title">Etapas do Pipeline</h3>
+              </div>
+              <div class="summary-card__body">
+                <div class="steps-list" id="steps-list">
+                  <!-- Gerado por JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ══ PÁGINA: PIPELINE (EXECUÇÃO) ══════════════════════════ -->
+      <section class="page" id="page-pipeline" aria-label="Pipeline em execução">
+
+        <!-- Progress bar de etapas -->
+        <div class="pipeline-section">
+          <div class="pipeline-header">
+            <h2 class="section-title">Pipeline de Geração</h2>
+            <div class="pipeline-meta">
+              <span id="pipeline-status-text" class="status-text">Aguardando início…</span>
+              <span id="pipeline-percent" class="status-percent">0%</span>
+            </div>
+          </div>
+          <div class="pipeline-progress-bar">
+            <div class="pipeline-progress-fill" id="pipeline-progress-fill" style="width: 0%"
+                 role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div id="vf-pipeline-steps" class="pipeline-steps-container"></div>
+        </div>
+
+        <!-- Log em tempo real -->
+        <div class="realtime-section">
+          <div class="realtime-header">
+            <h3 class="section-title section-title--sm">Log em Tempo Real</h3>
+            <button class="btn btn--secondary btn--xs" id="btn-clear-log">Limpar</button>
+          </div>
+          <div class="log-container" id="log-container" role="log" aria-live="polite" aria-label="Log de execução">
+            <div class="log-entry log-entry--info">
+              <span class="log-time">00:00:00</span>
+              <span class="log-msg">Aguardando início do projeto…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Container de erro -->
+        <div id="vf-error-container" class="error-section"></div>
+
+        <!-- Resultado da etapa atual -->
+        <div class="result-section" id="current-result-section" style="display:none">
+          <div class="result-section__header">
+            <h3 class="section-title section-title--sm" id="current-result-title">Resultado</h3>
+            <div class="result-section__api" id="current-result-api"></div>
+          </div>
+          <div class="result-section__body" id="current-result-body"></div>
+          <div class="result-section__actions" id="current-result-actions">
+            <!-- Modal de aprovação é chamado programaticamente -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ══ PÁGINA: PROJETOS ══════════════════════════════════════ -->
+      <section class="page" id="page-projects" aria-label="Projetos">
+        <div class="empty-state" id="projects-empty">
+          <div class="empty-state__icon" aria-hidden="true">◉</div>
+          <h3 class="empty-state__title">Nenhum projeto ainda</h3>
+          <p class="empty-state__desc">Crie seu primeiro projeto de vídeo na aba "Novo Projeto".</p>
+          <button class="btn btn--primary" data-page="new-project">Criar Projeto</button>
+        </div>
+        <div class="projects-grid" id="projects-grid" style="display:none"></div>
+      </section>
+
+      <!-- ══ PÁGINA: APIs ══════════════════════════════════════════ -->
+      <section class="page" id="page-apis" aria-label="Status de APIs">
+        <div class="apis-layout">
+          <div class="api-status-grid" id="api-status-grid">
+            <!-- Gerado por JS -->
+          </div>
+          <div class="api-docs-links">
+            <a href="api-config.html" class="api-docs-btn" target="_blank" rel="noopener">
+              🔑 Gerenciar Chaves de API
+            </a>
+            <a href="../docs/API_SETUP.md" class="api-docs-btn" target="_blank" rel="noopener">
+              📖 Guia de Configuração
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PÁGINA: HISTÓRICO ════════════════════════════════════ -->
+      <section class="page" id="page-history" aria-label="Histórico de tentativas">
+        <div id="history-panel-container"></div>
+      </section>
+
+      <!-- ══ PÁGINA: CONFIGURAÇÕES ════════════════════════════════ -->
+      <section class="page" id="page-settings" aria-label="Configurações">
+        <div class="settings-layout">
+
+          <div class="settings-card">
+            <h3 class="settings-card__title">Conexão com Backend</h3>
+            <div class="field">
+              <label for="setting-backend-url" class="field__label">URL do Backend</label>
+              <div class="field__row">
+                <input type="url" id="setting-backend-url" class="field__input"
+                       value="http://localhost:3000"
+                       placeholder="http://localhost:3000">
+                <button class="btn btn--secondary" id="btn-save-backend">Salvar e Reconectar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-card__title">Dados do Projeto</h3>
+            <div class="settings-actions">
+              <button class="btn btn--secondary" id="btn-export-state">
+                ↓ Exportar Estado Atual
+              </button>
+              <button class="btn btn--secondary" id="btn-import-state">
+                ↑ Importar Estado
+              </button>
+              <button class="btn btn--secondary" style="color: #f75c5c; border-color: rgba(247,92,92,0.3)"
+                      id="btn-reset-all">
+                ✕ Resetar Tudo
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-card__title">Sobre</h3>
+            <div class="about-info">
+              <p><strong>VideoForge AI</strong> v3.0.0</p>
+              <p style="color: rgba(255,255,255,0.45); font-size: 0.8rem; margin-top: 0.5rem">
+                Orquestrador de agentes especializados para geração de vídeos com IA.<br>
+                Backend: Node.js + Express + Socket.IO<br>
+                APIs: 15+ integrações (Gemini, Claude, ElevenLabs, Runway, Mureka…)
+              </p>
+              <div class="about-links">
+                <a href="../docs/API_SETUP.md" class="about-link" target="_blank">Documentação de APIs</a>
+                <a href="../README.md" class="about-link" target="_blank">README</a>
+                <a href="../docs/GETTING_STARTED.md" class="about-link" target="_blank">Guia de Início</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div><!-- /pages-container -->
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════
+       SCRIPTS — ordem obrigatória
+  ══════════════════════════════════════════════════ -->
+  <!-- socket.io-client via CDN -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"
+          integrity="sha384-2huIO84O3WRcrPbWnDT7r/6mDDl1NaFbLPfnpFuMGy7HdQeYC3PqZ/kk71E0pjy"
+          crossorigin="anonymous"></script>
+
+  <!-- Módulos VideoForge (ordem de dependências) -->
+  <script src="workflow-client.js"></script>
+  <script src="api-selector.js"></script>
+  <script src="ui-components.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

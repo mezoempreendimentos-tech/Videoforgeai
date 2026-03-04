@@ -1,0 +1,108 @@
+version: '3.9'
+
+# ============================================================
+# VideoForge AI — Docker Compose (Production)
+# Usage: docker-compose up -d
+# ============================================================
+
+services:
+
+  # ─── Application ─────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: videoforge-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://videoforge:${POSTGRES_PASSWORD:-secret}@postgres:5432/videoforge
+      REDIS_URL: redis://redis:6379
+      ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
+      # API Keys — loaded from .env file
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_CLOUD_PROJECT_ID: ${GOOGLE_CLOUD_PROJECT_ID:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      RUNWAY_API_KEY: ${RUNWAY_API_KEY:-}
+      PIKA_API_KEY: ${PIKA_API_KEY:-}
+      MUREKA_API_KEY: ${MUREKA_API_KEY:-}
+      UDIO_API_KEY: ${UDIO_API_KEY:-}
+      STABILITY_API_KEY: ${STABILITY_API_KEY:-}
+    volumes:
+      - uploads:/app/uploads
+      - logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - videoforge-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ─── PostgreSQL ───────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: videoforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: videoforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+      POSTGRES_DB: videoforge
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres.init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - videoforge-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U videoforge -d videoforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Don't expose port in production — app connects internally
+
+  # ─── Redis ────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: videoforge-redis
+    restart: unless-stopped
+    command: redis-server /etc/redis/redis.conf
+    volumes:
+      - redis-data:/data
+      - ./docker/redis.conf:/etc/redis/redis.conf:ro
+    networks:
+      - videoforge-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Don't expose port in production
+
+# ─── Volumes ──────────────────────────────────────────────
+volumes:
+  uploads:
+    driver: local
+  logs:
+    driver: local
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+
+# ─── Networks ─────────────────────────────────────────────
+networks:
+  videoforge-net:
+    driver: bridge

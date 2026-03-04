@@ -1,0 +1,12 @@
+{
+  "ignorePatterns": [
+    { "pattern": "^http://localhost" },
+    { "pattern": "^https://github.com/your-username" },
+    { "pattern": "^mailto:" }
+  ],
+  "aliveStatusCodes": [200, 201, 206, 301, 302, 304, 429],
+  "retryOn429": true,
+  "retryCount": 3,
+  "fallbackRetryDelay": "30s",
+  "timeout": "20s"
+}

@@ -1,0 +1,271 @@
+{
+  "_meta": {
+    "description": "Projeto de exemplo completo — 'O Guardião da Floresta'. 60 segundos, formato 16:9, narração + música.",
+    "videoforge_version": "3.0.0",
+    "created_at": "2024-01-15T10:00:00.000Z",
+    "estimated_cost": "$0.42",
+    "estimated_duration_minutes": 7
+  },
+
+  "project": {
+    "name": "O Guardião da Floresta",
+    "status": "example",
+    "config": {
+      "format": "16:9",
+      "duration": 60,
+      "animation": "static",
+      "audio": "both",
+      "autoMode": false,
+      "language": "pt-BR"
+    },
+    "selectedApis": {
+      "1": "gemini-2.0",
+      "2": "claude-3.5-sonnet",
+      "3": "dall-e-3",
+      "5": "elevenlabs",
+      "6": "mureka",
+      "7": "ffmpeg-local"
+    }
+  },
+
+  "etapa_1_prompt": {
+    "description": "Processamento e expansão do prompt pelo Agente Orquestrador (Gemini 2.0)",
+    "input": {
+      "user_prompt": "Um guardião mágico da floresta que protege os animais de uma ameaça industrial"
+    },
+    "output": {
+      "expanded_prompt": {
+        "titulo": "O Guardião da Floresta",
+        "logline": "Numa floresta ancestral ameaçada pelo avanço industrial, um ser de luz emerge das raízes milenares para proteger seus habitantes — mas descobrirá que a maior batalha não é contra as máquinas, e sim por despertar a consciência humana.",
+        "tema": "Conexão entre humanos e natureza; responsabilidade ambiental; magia do mundo natural",
+        "tom": "Épico-lírico, contemplativo, esperançoso com tensão dramática",
+        "estilo_visual": "Pintura digital de estilo impressionista-fantástico, paleta de verdes profundos, dourados cálidos e azuis etéreos. Inspiração em Studio Ghibli encontra-se com Thomas Kinkade.",
+        "personagens": [
+          {
+            "nome": "Sylvanus",
+            "descricao": "O Guardião — um ser feito de raízes antigas, musgo e luz dourada. Seu rosto é a casca de uma árvore centenária, seus olhos são dois olhos-de-tigre luminosos. Veste mantos de folhas e cipós entretecidos.",
+            "papel": "Protagonista e voz narrativa"
+          },
+          {
+            "nome": "A Floresta",
+            "descricao": "Personagem coletiva: árvores centenárias, animais (cervo branco, borboletas azuis, corujas), raízes, raios de sol filtrados",
+            "papel": "Mundo a ser protegido"
+          },
+          {
+            "nome": "A Ameaça",
+            "descricao": "Fumaça negra e máquinas metálicas — nunca humanizadas, sempre representadas como forças abstratas e frias",
+            "papel": "Antagonista ambiental"
+          }
+        ],
+        "cenarios": [
+          "Floresta densa ao amanhecer — névoa dourada entre as árvores",
+          "Vale central com lago espelhado onde Sylvanus desperta",
+          "Fronteira da floresta onde as máquinas avançam",
+          "Raízes antigas pulsando com luz dourada (ponto de poder)",
+          "Céu aberto com estrelas — cena de esperança"
+        ],
+        "arco_narrativo": {
+          "ato_1": "A floresta em equilíbrio; primeiros sinais da ameaça; despertar de Sylvanus",
+          "ato_2": "Sylvanus protege os animais; confronta o avanço; descobre que precisa de ajuda humana",
+          "resolucao": "Momento de contemplação e esperança — a floresta persiste; sementes são plantadas"
+        },
+        "elementos_narrativos": [
+          "Sem diálogos — apenas narração poética em voz off",
+          "Progressão de luz: do ouro ao sombrio ao ouro novamente",
+          "Motivo visual recorrente: a raiz que conecta tudo",
+          "Trilha sonora: orquestral étnica com sons da floresta"
+        ],
+        "script_narracao": "Nas profundezas da floresta ancestral, onde o tempo dorme enraizado na terra, existe um guardião mais antigo que qualquer memória. Ele é feito de raízes e silêncio, de musgo e starlight — e desperta apenas quando o equilíbrio é ameaçado. Hoje, as máquinas do esquecimento avançam sobre os sonhos de mil anos. Mas a floresta lembra. E aqueles que ouvem com o coração entendem: toda árvore cortada é um poema perdido, toda espécie apagada é uma estrela que se apaga. Sylvanus se ergue das raízes, não com ira, mas com a paciência infinita da natureza. Porque a floresta sempre encontra um caminho — e espera que nós também encontremos o nosso."
+      }
+    }
+  },
+
+  "etapa_2_storyboard": {
+    "description": "Storyboard gerado pelo Claude 3.5 Sonnet — 8 cenas para 60 segundos (8s/cena)",
+    "total_scenes": 8,
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_seconds": 8,
+        "title": "A Floresta Eterna",
+        "description": "Plano aéreo da floresta ao amanhecer. Névoa dourada escoa entre as copas das árvores como rios de luz. Silhuetas de pinheiros e carvalhos centenários emergem da neblina.",
+        "mood": "Sereno, contemplativo, sagrado",
+        "camera": "Travelling aéreo descendente lento",
+        "lighting": "Luz dourada de amanhecer a 30°, raios atravessando o dossel",
+        "color_palette": ["#2D5016", "#8B6914", "#F4D03F", "#1A3A2A", "#D4AC0D"],
+        "narration_segment": "Nas profundezas da floresta ancestral, onde o tempo dorme enraizado na terra...",
+        "image_prompt": "Aerial view of ancient forest at golden hour dawn, mystical golden mist flowing between century-old pine and oak trees silhouettes, volumetric light rays piercing through dense forest canopy, impressionistic digital painting style, Studio Ghibli meets Thomas Kinkade, deep greens, warm golds, ethereal blues, ultra detailed, cinematic"
+      },
+      {
+        "scene_number": 2,
+        "duration_seconds": 8,
+        "title": "O Despertar",
+        "description": "Close nas raízes de uma árvore milenária. Luz dourada pulsa pelas raízes. Lentamente, uma forma humanóide começa a emergir do solo — é Sylvanus, o Guardião, feito de raízes, musgo e luz.",
+        "mood": "Místico, grandioso, revelação",
+        "camera": "Close das raízes, lento zoom out",
+        "lighting": "Bioluminescência dourada pulsante das raízes",
+        "color_palette": ["#1A2F15", "#5D4E37", "#FFD700", "#3D6B2A", "#FFF8DC"],
+        "narration_segment": "...existe um guardião mais antigo que qualquer memória.",
+        "image_prompt": "Ancient tree roots glowing with golden bioluminescent light, humanoid guardian figure Sylvanus emerging from earth made of interwoven roots and luminous moss, tree bark face with tiger-eye gemstone eyes, draped in leaves and vines, magical awakening, impressionistic fantasy painting, warm gold and deep green tones, mystical atmosphere"
+      },
+      {
+        "scene_number": 3,
+        "duration_seconds": 8,
+        "title": "O Equilíbrio",
+        "description": "Plano médio de Sylvanus caminhando pela floresta. Animais o acompanham — um cervo branco, borboletas azuis, uma coruja. A floresta pulsa de vida ao seu redor.",
+        "mood": "Harmonia, abundância, paz",
+        "camera": "Plano médio lateral, acompanhando o movimento",
+        "lighting": "Luz suave e difusa, raiozinhos entre as folhas",
+        "color_palette": ["#2E7D32", "#81C784", "#FFB74D", "#E3F2FD", "#F9A825"],
+        "narration_segment": "Ele é feito de raízes e silêncio, de musgo e starlight...",
+        "image_prompt": "Majestic forest guardian Sylvanus walking through lush ancient forest, accompanied by white deer, blue butterflies, and wise owl, forest alive with vibrant greens and dappled sunlight, animals in harmony, impressionistic fantasy style, lush vegetation, magical forest ecosystem, warm afternoon light"
+      },
+      {
+        "scene_number": 4,
+        "duration_seconds": 8,
+        "title": "A Ameaça",
+        "description": "A borda da floresta. Fumaça escura no horizonte. Sons abafados de máquinas. Sylvanus para e olha — seus olhos refletem as chamas distantes. Os animais se aglomeram com medo.",
+        "mood": "Tensão, perigo, tristeza",
+        "camera": "Contra-plongée de Sylvanus olhando o horizonte",
+        "lighting": "Contraste dramático: luz verde da floresta vs. laranja sombrio do horizonte",
+        "color_palette": ["#1B2E1B", "#FF6B35", "#8B0000", "#2C3E50", "#95A5A6"],
+        "narration_segment": "...e desperta apenas quando o equilíbrio é ameaçado. Hoje, as máquinas do esquecimento avançam sobre os sonhos de mil anos.",
+        "image_prompt": "Ancient forest guardian Sylvanus standing at forest edge, looking at dark smoke and industrial machinery on horizon, dramatic contrast between lush green forest and dark orange-red threatening sky, frightened animals gathering around guardian, emotional tension, impressionistic painting, dark and light contrast"
+      },
+      {
+        "scene_number": 5,
+        "duration_seconds": 8,
+        "title": "A Memória da Terra",
+        "description": "Close das raízes antigas pulsando com luz. Imagens se formam na luz: árvores de séculos passados, animais extintos, florestas primordiais. A memória da terra visível.",
+        "mood": "Épico, melancólico, poderoso",
+        "camera": "Macro das raízes com visões luminosas se formando",
+        "lighting": "Bioluminescência etérea, tons de âmbar e verde",
+        "color_palette": ["#4A2C2A", "#D4AC0D", "#228B22", "#DEB887", "#FFF8DC"],
+        "narration_segment": "Mas a floresta lembra. E aqueles que ouvem com o coração entendem: toda árvore cortada é um poema perdido, toda espécie apagada é uma estrela que se apaga.",
+        "image_prompt": "Close up of ancient tree roots glowing with amber bioluminescent light, ghostly visions of ancient trees and extinct animals forming in the golden light, memories of primordial forest appearing in luminous patterns, mystical and melancholic atmosphere, macro photography style, impressionistic painting technique"
+      },
+      {
+        "scene_number": 6,
+        "duration_seconds": 8,
+        "title": "O Guardião Resiste",
+        "description": "Sylvanus se ergue em toda sua majestade. Seus braços-galhos se estendem, raízes emergem do solo ao seu redor formando uma barreira viva. Não é agressão — é proteção serena.",
+        "mood": "Majestoso, determinado, sereno",
+        "camera": "Plano americano, câmera baixa enfatizando grandiosidade",
+        "lighting": "Luz dourada emanando de Sylvanus, contrastando com escuridão ao redor",
+        "color_palette": ["#1A3A1A", "#FFD700", "#8FBC8F", "#2E8B57", "#FFFACD"],
+        "narration_segment": "Sylvanus se ergue das raízes, não com ira, mas com a paciência infinita da natureza.",
+        "image_prompt": "Sylvanus forest guardian rising to full majestic height, branch arms extended wide, ancient roots emerging from ground forming protective barrier, golden light emanating from guardian figure, serene but powerful stance, dark threatening background, majestic and epic scene, impressionistic fantasy digital painting"
+      },
+      {
+        "scene_number": 7,
+        "duration_seconds": 8,
+        "title": "As Sementes da Esperança",
+        "description": "Plano delicado: mãos humanas (só as mãos, não o rosto) plantando uma semente. Sylvanus observa de longe, seus olhos suavizados. Uma raiz de luz conecta a semente ao guardião.",
+        "mood": "Esperança, reconciliação, poesia",
+        "camera": "Plano médio suave, profundidade de campo rasa",
+        "lighting": "Luz suave de tarde, quente e acolhedora",
+        "color_palette": ["#5D4037", "#8D6E63", "#AED581", "#FFB300", "#E8F5E9"],
+        "narration_segment": "Porque a floresta sempre encontra um caminho...",
+        "image_prompt": "Close up of human hands gently planting a seed in rich dark earth, Sylvanus forest guardian watching from distance in soft focus background, golden thread of light connecting seed to guardian, warm afternoon sunlight, hope and reconciliation, impressionistic soft painting, shallow depth of field"
+      },
+      {
+        "scene_number": 8,
+        "duration_seconds": 12,
+        "title": "O Horizonte Verde",
+        "description": "A floresta ao entardecer. A ameaça recuou. O céu está estrelado. Sylvanus de costas, olhando o horizonte verde infinito. Uma última imagem: uma semente germina em câmera lenta.",
+        "mood": "Resolução, esperança, paz, beleza",
+        "camera": "Plano geral com Sylvanus em silhueta, zoom out final",
+        "lighting": "Pôr do sol estrelado, azul-violeta encontrando dourado",
+        "color_palette": ["#0D1B2A", "#1B4332", "#40916C", "#D4AC0D", "#E9C46A"],
+        "narration_segment": "...e espera que nós também encontremos o nosso.",
+        "image_prompt": "Sylvanus forest guardian silhouette standing at forest edge at sunset watching endless green horizon, starry twilight sky with purple and gold hues, forest thriving and peaceful, small seedling sprouting from ground in foreground, hopeful and beautiful, cinematic wide shot, impressionistic digital painting, emotional and poetic ending"
+      }
+    ]
+  },
+
+  "etapa_3_imagens": {
+    "description": "Configuração de geração de imagens — DALL-E 3",
+    "api": "dall-e-3",
+    "model": "dall-e-3",
+    "size": "1792x1024",
+    "quality": "hd",
+    "style": "vivid",
+    "output_directory": "data/projects/<id>/images/",
+    "files_generated": [
+      "scene_01.png", "scene_02.png", "scene_03.png", "scene_04.png",
+      "scene_05.png", "scene_06.png", "scene_07.png", "scene_08.png"
+    ],
+    "prompt_template": "Cada prompt de cena inclui: estilo artístico base + composição específica + paleta de cores + elementos únicos da cena + qualidade técnica"
+  },
+
+  "etapa_5_narracao": {
+    "description": "Narração gerada com ElevenLabs",
+    "api": "elevenlabs",
+    "voice_id": "pNInz6obpgDQGcFmaJgB",
+    "voice_name": "Adam (pt-BR adaptado)",
+    "model": "eleven_multilingual_v2",
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0.3,
+    "full_script": "Nas profundezas da floresta ancestral, onde o tempo dorme enraizado na terra, existe um guardião mais antigo que qualquer memória. Ele é feito de raízes e silêncio, de musgo e starlight — e desperta apenas quando o equilíbrio é ameaçado. Hoje, as máquinas do esquecimento avançam sobre os sonhos de mil anos. Mas a floresta lembra. E aqueles que ouvem com o coração entendem: toda árvore cortada é um poema perdido, toda espécie apagada é uma estrela que se apaga. Sylvanus se ergue das raízes, não com ira, mas com a paciência infinita da natureza. Porque a floresta sempre encontra um caminho — e espera que nós também encontremos o nosso.",
+    "output_file": "data/projects/<id>/audio/narration.mp3",
+    "estimated_characters": 580,
+    "estimated_cost_usd": 0.174
+  },
+
+  "etapa_6_musica": {
+    "description": "Música gerada com Mureka",
+    "api": "mureka",
+    "prompt": "Orchestral instrumental with Celtic influences, ancient forest atmosphere, mysterious and hopeful, strings and flute, nature sounds woven in, no vocals, cinematic score, 60 seconds",
+    "style": "orchestral-celtic-ambient",
+    "tempo": "andante",
+    "key": "G minor",
+    "instruments": ["strings", "Celtic flute", "light percussion", "ambient nature sounds"],
+    "output_file": "data/projects/<id>/audio/music.mp3",
+    "estimated_cost_usd": 0.10
+  },
+
+  "etapa_7_compilacao": {
+    "description": "Compilação final com FFmpeg",
+    "api": "ffmpeg-local",
+    "settings": {
+      "video_codec": "libx264",
+      "audio_codec": "aac",
+      "resolution": "1792x1024",
+      "framerate": 30,
+      "crf": 20,
+      "preset": "medium",
+      "narration_volume": 1.0,
+      "music_volume": 0.35,
+      "image_duration_auto": true
+    },
+    "output_files": {
+      "video_final": "data/projects/<id>/output/video_final.mp4",
+      "narration": "data/projects/<id>/output/narration.mp3",
+      "music": "data/projects/<id>/output/music.mp3"
+    },
+    "ffmpeg_command_example": "ffmpeg -loop 1 -t 8 -i scene_01.png ... -i narration.mp3 -i music.mp3 -filter_complex '[1:a]volume=1.0[narr];[2:a]volume=0.35[mus];[narr][mus]amix=inputs=2:duration=first[audio]' -map '[v]' -map '[audio]' -c:v libx264 -c:a aac -shortest video_final.mp4"
+  },
+
+  "custo_total": {
+    "etapa_1_texto": "$0.003",
+    "etapa_2_storyboard": "$0.005",
+    "etapa_3_imagens": "$0.32",
+    "etapa_5_narracao": "$0.174",
+    "etapa_6_musica": "$0.10",
+    "etapa_7_compilacao": "$0.00",
+    "total_estimado": "$0.60",
+    "nota": "Custos reais variam conforme tokens consumidos e cotação das APIs."
+  },
+
+  "dicas_de_uso": [
+    "Para testar o sistema, comece com 30s em modo estático (sem animação) — mais rápido e barato.",
+    "Use o modo manual nas primeiras vezes para entender o output de cada etapa.",
+    "O storyboard é o coração do projeto — invista tempo revisando-o antes de aprovar.",
+    "Para consistência visual, o prompt de cada imagem inclui a paleta de cores global.",
+    "Vídeos acima de 300s geram múltiplas faixas de música automaticamente.",
+    "O volume da música é reduzido para 35% para não cobrir a narração.",
+    "Prompts de imagem devem ter estilo artístico no início para melhor resultado no DALL-E 3.",
+    "Modifique este JSON para criar seus próprios projetos de exemplo."
+  ]
+}

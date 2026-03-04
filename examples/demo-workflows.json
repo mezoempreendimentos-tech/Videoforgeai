@@ -1,0 +1,285 @@
+{
+  "_version": "1.0",
+  "_description": "3 workflows completos de demonstração para o VideoForge AI",
+  "workflows": [
+    {
+      "id": "demo-001",
+      "title": "O Guardião da Floresta",
+      "description": "Conto infantil mágico sobre amizade e ecologia, estilo Ghibli CGI.",
+      "config": {
+        "prompt": "Uma criança curiosa descobre uma floresta mágica e faz amizade com um espírito guardião que precisa de ajuda para salvar as árvores de uma seca misteriosa.",
+        "audience": "children",
+        "duration": 60,
+        "format": "16:9",
+        "animation": true,
+        "audio": { "narration": true, "music": true },
+        "autoMode": false
+      },
+      "apis": {
+        "prompt": "gemini-2.0",
+        "storyboard": "claude-3-5-sonnet",
+        "images": "imagen-3",
+        "animation": "runway-gen3",
+        "narration": "elevenlabs",
+        "music": "mureka",
+        "compilation": "ffmpeg"
+      },
+      "expandedPrompt": {
+        "tema": "Amizade entre criança e espírito da natureza, responsabilidade ecológica, coragem infantil",
+        "tom": "Mágico, esperançoso, com tensão suave adequada para crianças (4-12 anos)",
+        "estilo_visual": "Desenho animado 3D alta qualidade, estilo Studio Ghibli em CGI. Cores vibrantes com paleta dominada por verdes esmeralda, dourados cálidos e azuis etéreos. Iluminação volumétrica golden hour.",
+        "personagens": [
+          {
+            "nome": "Maya",
+            "idade": 8,
+            "aparencia": "Cabelos cacheados pretos, olhos castanhos curiosos, macacão azul, tênis laranjas",
+            "personalidade": "Corajosa, curiosa, empática, adora animais e natureza"
+          },
+          {
+            "nome": "Raiz",
+            "tipo": "Espírito guardião",
+            "aparencia": "Ser de luz esverdeada, forma fluida que lembra árvore humanóide com galhos suaves",
+            "personalidade": "Sábio, gentil, comunicativo por emoções e imagens"
+          }
+        ],
+        "cenario": "Floresta temperada encantada com cogumelos luminosos, raízes expostas formando arcos, riachos cristalinos. Horário: 18h com luz dourada filtrada.",
+        "arco_narrativo": "Descoberta → Encontro → Ameaça revelada → Aliança → Ação → Cura → Epílogo",
+        "modificadores_audiencia": [
+          "estilo de desenho animado colorido e vibrante",
+          "personagens com expressões grandes e exageradas",
+          "cores primárias saturadas, ambiente seguro e acolhedor",
+          "linguagem simples, narrativa clara e educativa"
+        ],
+        "voice_over_style": "Voz de Maya adulta relembrando. Tom nostálgico e carinhoso. Frases curtas.",
+        "elementos_visuais_proibidos": ["violência", "temas escuros", "conflito intenso", "vocabulário complexo"]
+      },
+      "storyboard": {
+        "total_cenas": 8,
+        "duracao_por_cena": 7.5,
+        "cenas": [
+          { "id": 1, "titulo": "A Floresta ao Amanhecer", "duracao": 7, "voice_over": "Era uma manhã como qualquer outra... ou assim eu pensava." },
+          { "id": 2, "titulo": "Maya chega à borda", "duracao": 8, "voice_over": "A floresta de Dona Beatriz estava proibida para crianças. Mas aquele dia, ela me chamou." },
+          { "id": 3, "titulo": "Interior mágico", "duracao": 8, "voice_over": "Cada passo que eu dava parecia acender algo que estava dormindo." },
+          { "id": 4, "titulo": "Primeira aparição de Raiz", "duracao": 7, "voice_over": "E então ele apareceu. O Guardião." },
+          { "id": 5, "titulo": "Raiz mostra a ameaça", "duracao": 8, "voice_over": "Ele não precisou de palavras. O que eu vi partiu meu coração." },
+          { "id": 6, "titulo": "Maya decide agir", "duracao": 8, "voice_over": "Naquele momento, aprendi que coragem não é ausência de medo. É agir mesmo com ele." },
+          { "id": 7, "titulo": "A cura da floresta", "duracao": 7, "voice_over": "E a floresta respirou de novo." },
+          { "id": 8, "titulo": "Epílogo — Maya adulta", "duracao": 7, "voice_over": "Desde aquele dia, nunca mais duvidei: a natureza fala. Só precisamos aprender a escutar." }
+        ]
+      },
+      "image_prompts": [
+        "Aerial drone shot descending through forest canopy at golden hour, volumetric sunlight rays, morning mist, 3D cartoon Ghibli style, vivid emerald greens and golden yellows, cinematic composition",
+        "8-year-old girl Maya (curly black hair, blue overalls, orange sneakers) standing at magical forest edge, autumn leaves spiraling around her, Studio Ghibli CGI style, warm golden backlight, curious expression with wide brown eyes",
+        "POV walking through enchanted forest, glowing mushrooms lighting up with each step, blue light butterflies, twisted ancient roots forming arches, magical particle effects, Ghibli 3D animation style, saturated colors",
+        "Spirit guardian Raiz emerging from ancient tree — humanoid figure made of flowing green light, smooth branch-like arms, gentle glow, golden particles, Maya surprised then curious, dramatic reveal lighting",
+        "Wide shot split scene: left side vibrant healthy forest (deep greens), right side withering grey dying trees — dramatic contrast, sad atmosphere, Maya and Raiz in center witnessing the damage",
+        "Close-up of Maya's determined face, fist clenched, glowing handshake between Maya and Raiz creating a wave of golden light, alliance forming, hopeful warm lighting",
+        "Time-lapse style single frame: magical seed planted, immediately growing into magnificent glowing tree, wave of color spreading through forest, restoration, celebratory golden particles everywhere",
+        "Adult Maya as botanist touching same ancient tree, Raiz visible as faint reflection in tree bark, nostalgic warm sunset lighting, full restored lush forest background"
+      ],
+      "music_prompt": "Gentle orchestral score with acoustic guitar and soft strings, whimsical forest theme, 60 seconds, children's adventure style, hopeful and magical, no percussion in first half, builds to triumphant resolution, G major",
+      "narration_settings": {
+        "voice": "Rachel (ElevenLabs)",
+        "language": "pt-BR",
+        "stability": 0.75,
+        "similarity_boost": 0.85,
+        "style": "nostalgic and warm"
+      },
+      "estimated_cost": "$2.84",
+      "status": "completed"
+    },
+
+    {
+      "id": "demo-002",
+      "title": "Neon Uprising — 2087",
+      "description": "Thriller cyberpunk adolescente sobre resistência contra corporação de controle mental.",
+      "config": {
+        "prompt": "Em 2087, um jovem hacker solitário chamado Kai descobre que a MegaCorp Nexus planeja implantar chips de controle mental em toda a população da Megatokyo. Ele precisa reunir um grupo de resistência antes que o prazo de 48 horas se esgote.",
+        "audience": "teens",
+        "duration": 120,
+        "format": "16:9",
+        "animation": true,
+        "audio": { "narration": true, "music": true },
+        "autoMode": false
+      },
+      "apis": {
+        "prompt": "gpt-4o",
+        "storyboard": "claude-3-5-sonnet",
+        "images": "dalle-3",
+        "animation": "pika-labs",
+        "narration": "elevenlabs",
+        "music": "udio",
+        "compilation": "ffmpeg"
+      },
+      "expandedPrompt": {
+        "tema": "Resistência tecnológica, privacidade mental, lealdade e sacrifício, identidade na era digital",
+        "tom": "Épico, urgente, emocionalmente complexo, com momentos de humor e leveza entre a tensão",
+        "estilo_visual": "Cyberpunk anime estilo Ghost in the Shell meets Spider-Verse. Neon azul e magenta dominantes, chuva constante refletindo néons na cidade, arquitetura vertical asiática futurista. Arte conceitual cinematográfica.",
+        "personagens": [
+          {
+            "nome": "Kai",
+            "idade": 17,
+            "aparencia": "Cabelo roxo com mechas brancas, óculos de realidade aumentada, jaqueta preta com circuitos luminosos azuis",
+            "habilidade": "Hacking de elite, programação quântica"
+          },
+          {
+            "nome": "Rin",
+            "idade": 16,
+            "aparencia": "Olhos cibernéticos vermelhos, cabelo prateado, uniforme modificado",
+            "habilidade": "Infiltração física e combate"
+          },
+          {
+            "nome": "Dr. Nexus (antagonista)",
+            "aparencia": "Empresário elegante com metade do rosto substituída por implantes cromados",
+            "motivacao": "Acredita que controle mental é evolução necessária"
+          }
+        ],
+        "cenario": "Megatokyo 2087: cidade vertical de 200 andares, camadas inferiores vivem sem luz solar, camadas superiores são zonas corporativas iluminadas. Chuva ácida constante, holograma de propaganda em todo lado.",
+        "arco_narrativo": "Status quo → Descoberta do plano → Recrutamento do time → Infiltração → Traição → Sacrifício → Vitória parcial e abertura para continuação",
+        "modificadores_audiencia": [
+          "estilo artístico moderno e dinâmico com influências de anime",
+          "composição cinematográfica com ângulos dramáticos e planos holandeses",
+          "paleta de cores contrastante com neons vibrantes em fundo escuro",
+          "narrativa com desenvolvimento emocional e conflito moral"
+        ],
+        "voice_over_style": "Voz masculina jovem, narração noir em primeira pessoa. Tom urgente com pausas dramáticas.",
+        "duracao_total": "120 segundos — 15 cenas de ~8 segundos cada"
+      },
+      "storyboard": {
+        "total_cenas": 15,
+        "duracao_por_cena": 8,
+        "cenas": [
+          { "id": 1, "titulo": "Megatokyo — Visão da cidade", "duracao": 8, "voice_over": "2087. Megatokyo. A cidade que nunca dorme porque nem sabe que está dormindo." },
+          { "id": 2, "titulo": "Kai em seu bunker", "duracao": 8, "voice_over": "Meu nome é Kai. E em 48 horas, terei ou salvado a humanidade ou me tornado mais uma memória apagada." },
+          { "id": 3, "titulo": "Descoberta do arquivo Nexus", "duracao": 8, "voice_over": "O arquivo estava onde ninguém devia procurar: no coração do próprio servidor da Nexus." },
+          { "id": 4, "titulo": "Hologram do chip de controle", "duracao": 7, "voice_over": "Operação Silêncio. Chips neurais em 100% da população. Sem resistência possível." },
+          { "id": 5, "titulo": "Kai foge perseguido por drones", "duracao": 8, "voice_over": "Eles me encontraram em 4 minutos. Novo recorde pessoal de imprudência." },
+          { "id": 6, "titulo": "Encontro com Rin na favela neon", "duracao": 8, "voice_over": "Ela me salvou porque eu representava a única chance de salvar seu irmão." },
+          { "id": 7, "titulo": "Recrutamento da equipe", "duracao": 8, "voice_over": "Seis improváveis. Um objetivo. Zero plano B." },
+          { "id": 8, "titulo": "Planejamento do ataque", "duracao": 7, "voice_over": "A torre Nexus tinha 400 câmeras, 200 guardas e uma IA de segurança quântica. Tínhamos talento e desesperança." },
+          { "id": 9, "titulo": "Infiltração — nível inferior", "duracao": 8, "voice_over": "Cada passo mais fundo na torre era um passo mais longe da saída." },
+          { "id": 10, "titulo": "Confronto com Dr. Nexus", "duracao": 8, "voice_over": "Você não entende — disse ele. — O caos humano é a doença. Eu sou a cura." },
+          { "id": 11, "titulo": "Traição revelada", "duracao": 8, "voice_over": "Jamais pensei que a ameaça maior viria de dentro." },
+          { "id": 12, "titulo": "Sacrifício de Rin", "duracao": 8, "voice_over": "Ela disse que não havia escolha. Mentiu. Havia. Ela nos escolheu." },
+          { "id": 13, "titulo": "Kai hackeando o servidor central", "duracao": 8, "voice_over": "Trinta e dois segundos. Minha vida inteira em trinta e dois segundos de código." },
+          { "id": 14, "titulo": "Explosão da rede de controle", "duracao": 8, "voice_over": "O sinal morreu. A cidade... acordou." },
+          { "id": 15, "titulo": "Epílogo — Kai olhando a cidade livre", "duracao": 8, "voice_over": "Esta não foi a guerra. Foi o primeiro sopro antes dela. Mas por hoje... era suficiente." }
+        ]
+      },
+      "music_prompt": "Dark electronic cyberpunk score, 120 seconds, opens with ambient synth pads, builds with industrial percussion and distorted bass, climactic crescendo at 90 seconds, electronic elements with orchestral undertones, minor key tension throughout, Blade Runner meets Daft Punk aesthetic",
+      "narration_settings": {
+        "voice": "Adam (ElevenLabs)",
+        "language": "pt-BR",
+        "stability": 0.6,
+        "similarity_boost": 0.9,
+        "style": "dramatic and urgent"
+      },
+      "estimated_cost": "$6.20",
+      "status": "demo"
+    },
+
+    {
+      "id": "demo-003",
+      "title": "Silêncio nos Andes — Documentário Poético",
+      "description": "Documentário contemplativo e fotorrealista sobre solidão e sabedoria nas altitudes andinas.",
+      "config": {
+        "prompt": "Um viajante solitário percorre os Andes buscando silêncio. Em cada aldeia, encontra guardiões de conhecimentos ancestrais — sobre plantas, estrelas, pedras — que desafiam sua visão de mundo moderna e acelerada.",
+        "audience": "adults",
+        "duration": 179,
+        "format": "16:9",
+        "animation": false,
+        "audio": { "narration": true, "music": true },
+        "autoMode": true
+      },
+      "apis": {
+        "prompt": "claude-3-5-sonnet",
+        "storyboard": "gemini-2.0",
+        "images": "sdxl",
+        "animation": null,
+        "narration": "elevenlabs",
+        "music": "mureka",
+        "compilation": "ffmpeg"
+      },
+      "expandedPrompt": {
+        "tema": "Busca por silêncio interior, sabedoria indígena andina, desconexão tecnológica, conexão com tempo geológico",
+        "tom": "Contemplativo, sério, poeticamente melancólico, com momentos de revelação e maravilhamento",
+        "estilo_visual": "Fotorrealismo cinematográfico de alta qualidade, estilo documentário artístico. Paleta terrosa: ocres, azuis de altitude, brancos de neve, verdes de vegetação andina. Luz natural dura de altitude, sombras definidas, grandes planos abertos com figuras humanas pequenas na imensidão.",
+        "personagens": [
+          {
+            "nome": "O Viajante (sem nome)",
+            "descricao": "Homem de 40 anos, editor de São Paulo em burnout. Calado, observador, aprende a ouvir progressivamente.",
+            "arco": "Ansioso e incapaz de ficar quieto → gradualmente desacelerado → transformado"
+          },
+          {
+            "nome": "Doña Esperanza",
+            "descricao": "Ervanária quéchua, 70 anos, que conhece 200 plantas medicinais por nome e caráter",
+            "sabedoria": "As plantas crescem no tempo delas. Você não pode apressar o que já tem pressa de existir."
+          },
+          {
+            "nome": "Timoteo",
+            "descricao": "Astrônomo indígena, 85 anos, que lê as estações pelos padrões de estrelas sem instrumentos",
+            "sabedoria": "O céu é um mapa. Mas você precisa parar de andar para aprender a usá-lo."
+          }
+        ],
+        "cenarios": [
+          "Altiplano boliviano a 4.500m — horizonte infinito, céu violeta na aurora",
+          "Vale do Rio Urubamba, Peru — ruínas inca entre neblina matinal",
+          "Aldeia quéchua isolada — casas de adobe, fumaceiros, crianças brincando",
+          "Salar de Uyuni — espelho de sal refletindo céu estrelado",
+          "Caverna com pinturas rupestres 10.000 anos — luz de tocha tremulante"
+        ],
+        "arco_narrativo": "Partida ansiosa → Primeiros encontros → Lentidão forçada → Aprendizagens → Crise (tentação de voltar) → Permanência → Transformação → Retorno diferente",
+        "modificadores_audiencia": [
+          "qualidade cinematográfica profissional, estilo documentário de arte",
+          "iluminação natural dramática com sombras realistas de altitude",
+          "composição fotográfica sofisticada com profundidade de campo",
+          "narrativa complexa com camadas temáticas e simbolismo"
+        ],
+        "voice_over_style": "Voz masculina madura, narração em primeira pessoa reflexiva. Cadência lenta com pausas longas. Tom de quem fala de memórias importantes.",
+        "duracao_total": "179 segundos — 22 cenas de ~8 segundos cada"
+      },
+      "storyboard_summary": {
+        "total_cenas": 22,
+        "duracao_por_cena": 8.1,
+        "estrutura": [
+          "Cenas 1-3: São Paulo / Partida",
+          "Cenas 4-7: Chegada nos Andes, primeiros planos",
+          "Cenas 8-12: Encontros com os guardiões",
+          "Cenas 13-16: Aprendizagens e lentidão",
+          "Cenas 17-19: Crise e permanência",
+          "Cenas 20-22: Transformação e epílogo"
+        ]
+      },
+      "music_tracks": [
+        {
+          "track": 1,
+          "start_sec": 0,
+          "end_sec": 90,
+          "prompt": "Andean ambient music, solo quena flute and charango, slow tempo, meditative atmosphere, 90 seconds, traditional Bolivian alto Andino style, sparse instrumentation with silence as musical element"
+        },
+        {
+          "track": 2,
+          "start_sec": 89,
+          "end_sec": 179,
+          "prompt": "Continuation of Andean theme, adds low string cello, slightly fuller orchestration suggesting transformation, same quena melody returns elevated, resolution feeling, 90 seconds"
+        }
+      ],
+      "narration_settings": {
+        "voice": "Onyx (OpenAI TTS)",
+        "language": "pt-BR",
+        "model": "tts-1-hd",
+        "speed": 0.85,
+        "style": "reflective documentary narration"
+      },
+      "image_prompts_sample": [
+        "Wide establishing shot São Paulo skyline at dawn, grey smoggy sky, photographer/journalist at window of corporate building, contrast between concrete and sky, 8K cinematic photography style",
+        "Bolivian altiplano at 4500m altitude, lone figure with backpack tiny against infinite horizon, violet pre-dawn sky, golden grasslands, high contrast harsh sunlight, large format photography aesthetic",
+        "Elderly Quechua woman Esperanza arranging medicinal herbs in adobe house, warm interior light, weathered hands detailed close-up, dried plants and roots hanging behind her, documentary photography style",
+        "Night sky over Salar de Uyuni — perfect reflection of Milky Way in water-covered salt flat, old indigenous man pointing up at stars, surreal mirror effect, photography by a National Geographic photographer"
+      ],
+      "estimated_cost": "$3.21",
+      "status": "completed"
+    }
+  ]
+}
+

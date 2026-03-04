@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoForge AI — Configuração de APIs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:          #09090f;
+      --surface:     #13131e;
+      --surface-2:   #1c1c2e;
+      --border:      #2a2a40;
+      --primary:     #7c6af7;
+      --primary-dim: rgba(124,106,247,0.15);
+      --accent:      #f7a26a;
+      --success:     #4ade80;
+      --warning:     #fbbf24;
+      --error:       #f87171;
+      --text:        #e8e8f0;
+      --text-2:      #9090b0;
+      --text-3:      #5a5a7a;
+      --font:        'Syne', sans-serif;
+      --mono:        'DM Mono', monospace;
+      --radius:      10px;
+      --radius-lg:   16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Header ── */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; }
+    .logo span { color: var(--primary); }
+    nav { display: flex; gap: .25rem; }
+    nav a { padding: .4rem .9rem; border-radius: 6px; font-size: .85rem; font-weight: 500; color: var(--text-2); text-decoration: none; transition: all .15s; }
+    nav a:hover { color: var(--text); background: var(--surface-2); }
+    nav a.active { color: var(--primary); background: var(--primary-dim); }
+
+    /* ── Layout ── */
+    .layout { display: flex; flex: 1; height: calc(100vh - 60px); }
+    .sidebar { width: 220px; border-right: 1px solid var(--border); background: var(--surface); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: .25rem; flex-shrink: 0; }
+    .sidebar-label { font-size: .7rem; font-weight: 600; color: var(--text-3); letter-spacing: .08em; text-transform: uppercase; padding: .5rem .75rem .25rem; }
+    .sidebar-item { padding: .55rem .75rem; border-radius: 7px; font-size: .875rem; font-weight: 500; cursor: pointer; color: var(--text-2); display: flex; align-items: center; gap: .6rem; transition: all .15s; }
+    .sidebar-item:hover { background: var(--surface-2); color: var(--text); }
+    .sidebar-item.active { background: var(--primary-dim); color: var(--primary); }
+    .badge { font-size: .7rem; padding: .15rem .45rem; border-radius: 4px; margin-left: auto; font-weight: 600; }
+    .badge.ok      { background: rgba(74,222,128,.15); color: var(--success); }
+    .badge.warn    { background: rgba(251,191,36,.15);  color: var(--warning); }
+    .badge.error   { background: rgba(248,113,113,.15); color: var(--error); }
+    .badge.none    { background: var(--surface-2); color: var(--text-3); }
+
+    /* ── Content ── */
+    .content { flex: 1; overflow-y: auto; padding: 2rem; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: .4rem; }
+    .subtitle { color: var(--text-2); font-size: .9rem; margin-bottom: 2rem; }
+
+    /* ── API Cards ── */
+    .api-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+    .api-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; transition: border-color .2s; }
+    .api-card:hover { border-color: var(--primary); }
+    .api-card-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+    .api-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
+    .api-name { font-size: .95rem; font-weight: 600; }
+    .api-desc { font-size: .78rem; color: var(--text-2); margin-top: .1rem; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; flex-shrink: 0; }
+    .status-dot.ok      { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .status-dot.warn    { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+    .status-dot.error   { background: var(--error);   box-shadow: 0 0 6px var(--error); }
+    .status-dot.unknown { background: var(--text-3); }
+
+    /* ── Form ── */
+    .form-row { margin-bottom: .75rem; }
+    label { font-size: .78rem; font-weight: 500; color: var(--text-2); display: block; margin-bottom: .35rem; }
+    .input-wrap { display: flex; gap: .5rem; }
+    input[type=text], input[type=password] {
+      flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: .55rem .75rem; border-radius: 7px; font-family: var(--mono); font-size: .82rem;
+      transition: border-color .15s; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn { padding: .55rem 1rem; border: none; border-radius: 7px; font-family: var(--font); font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { opacity: .88; }
+    .btn-ghost   { background: var(--surface-2); color: var(--text-2); }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-sm { padding: .35rem .7rem; font-size: .78rem; }
+    .btn-danger { background: rgba(248,113,113,.15); color: var(--error); border: 1px solid rgba(248,113,113,.25); }
+
+    .masked-key { font-family: var(--mono); font-size: .8rem; color: var(--success); background: rgba(74,222,128,.08); padding: .2rem .5rem; border-radius: 4px; }
+    .key-actions { display: flex; gap: .5rem; margin-top: .5rem; }
+
+    /* ── Defaults Table ── */
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; padding: .6rem 1rem; border-bottom: 1px solid var(--border); }
+    td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); font-size: .875rem; }
+    tr:last-child td { border-bottom: none; }
+    select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: .4rem .65rem; border-radius: 6px; font-family: var(--font); font-size: .82rem; cursor: pointer; }
+
+    /* ── Status Dashboard ── */
+    .status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; }
+    .status-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .status-card-title { font-size: .82rem; font-weight: 600; margin-bottom: .4rem; }
+    .status-card-info  { font-size: .75rem; color: var(--text-2); font-family: var(--mono); }
+    .latency { color: var(--accent); }
+
+    /* ── Toast ── */
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
+    .toast-item { padding: .75rem 1.25rem; border-radius: 9px; font-size: .85rem; font-weight: 500; animation: slideIn .2s ease; }
+    .toast-success { background: rgba(74,222,128,.12); border: 1px solid rgba(74,222,128,.3); color: var(--success); }
+    .toast-error   { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.3); color: var(--error); }
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Video<span>Forge</span> AI <span style="font-size:.75rem;color:var(--text-3);font-weight:400;margin-left:.5rem;">API Manager</span></div>
+  <nav>
+    <a href="/">← Voltar ao Studio</a>
+    <a href="api-config.html" class="active">API Manager</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Configuração</div>
+    <div class="sidebar-item active" onclick="switchSection('keys')">🔑 Chaves de API</div>
+    <div class="sidebar-item" onclick="switchSection('defaults')">⚙️ Padrões por Tarefa</div>
+    <div class="sidebar-label" style="margin-top:1rem">Monitoramento</div>
+    <div class="sidebar-item" onclick="switchSection('status')">📡 Status das APIs</div>
+    <div class="sidebar-item" onclick="switchSection('usage')">📊 Histórico de Uso</div>
+  </aside>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- SECTION: Keys -->
+    <section id="section-keys" class="section active">
+      <h1>Chaves de API</h1>
+      <p class="subtitle">Insira suas chaves de API. Todas são encriptadas com AES-256-GCM antes de serem salvas.</p>
+      <div id="api-grid" class="api-grid">
+        <div style="color:var(--text-2);padding:2rem">Carregando APIs...</div>
+      </div>
+    </section>
+
+    <!-- SECTION: Defaults -->
+    <section id="section-defaults" class="section">
+      <h1>APIs Padrão por Tarefa</h1>
+      <p class="subtitle">Selecione qual API usar por padrão para cada etapa do workflow.</p>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+        <table id="defaults-table">
+          <thead><tr><th>Tarefa</th><th>API Primária Padrão</th><th>APIs Disponíveis</th><th>Ação</th></tr></thead>
+          <tbody id="defaults-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION: Status -->
+    <section id="section-status" class="section">
+      <h1>Status das APIs</h1>
+      <p class="subtitle">Verificação de saúde em tempo real. Checagem automática a cada 5 minutos.</p>
+      <div style="margin-bottom:1rem;display:flex;gap:.75rem">
+        <button class="btn btn-primary" onclick="checkAll()">🔄 Verificar Todas</button>
+        <span id="status-last-check" style="font-size:.8rem;color:var(--text-2);align-self:center"></span>
+      </div>
+      <div id="status-grid" class="status-grid">
+        <div style="color:var(--text-2)">Carregando...</div>
+      </div>
+    </section>
+
+    <!-- SECTION: Usage -->
+    <section id="section-usage" class="section">
+      <h1>Histórico de Uso</h1>
+      <p class="subtitle">Chamadas realizadas por cada API nas últimas sessões.</p>
+      <div id="usage-container">
+        <div style="color:var(--text-2)">Carregando...</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── API definitions (matches backend api-mapping) ──────────
+const API_DEFS = [
+  { id:'google-gemini',      name:'Google Gemini',       icon:'G',  color:'#4285F4', desc:'Prompt expansion, storyboard', tasks:['prompt_expansion','storyboard'] },
+  { id:'google-imagen',      name:'Google Imagen 3',     icon:'I',  color:'#34A853', desc:'Scene image generation', tasks:['image_generation'] },
+  { id:'google-tts',         name:'Google Cloud TTS',    icon:'T',  color:'#FBBC04', desc:'Neural2 voice narration', tasks:['text_to_speech'] },
+  { id:'openai-gpt',         name:'OpenAI GPT-4o',       icon:'O',  color:'#10a37f', desc:'Prompt expansion, storyboard', tasks:['prompt_expansion','storyboard'] },
+  { id:'openai-dalle',       name:'OpenAI DALL-E 3',     icon:'D',  color:'#10a37f', desc:'HD image generation', tasks:['image_generation'] },
+  { id:'openai-tts',         name:'OpenAI TTS',          icon:'V',  color:'#10a37f', desc:'6 voice styles', tasks:['text_to_speech'] },
+  { id:'anthropic-claude',   name:'Anthropic Claude',    icon:'C',  color:'#d97706', desc:'3.5 Sonnet — prompts & storyboard', tasks:['prompt_expansion','storyboard'] },
+  { id:'elevenlabs-tts',     name:'ElevenLabs TTS',      icon:'E',  color:'#f59e0b', desc:'Multilingual expressive narration', tasks:['text_to_speech'] },
+  { id:'stability-ai',       name:'Stability AI SDXL',   icon:'S',  color:'#7c3aed', desc:'Stable Diffusion XL images', tasks:['image_generation'] },
+  { id:'runway-video',       name:'Runway Gen-3 Turbo',  icon:'R',  color:'#0ea5e9', desc:'Image-to-video animation', tasks:['video_animation'] },
+  { id:'pika-labs',          name:'Pika Labs',           icon:'P',  color:'#ec4899', desc:'Pika 1.5 video animation', tasks:['video_animation'] },
+  { id:'mureka-music',       name:'Mureka Music',        icon:'M',  color:'#8b5cf6', desc:'Instrumental AI music', tasks:['music_generation'] },
+  { id:'udio-music',         name:'Udio',                icon:'U',  color:'#6366f1', desc:'Udio instrumental music', tasks:['music_generation'] },
+  { id:'replicate-models',   name:'Replicate',           icon:'Re', color:'#374151', desc:'Flux & SVD models', tasks:['image_generation','video_animation'] },
+  { id:'huggingface-models', name:'HuggingFace',         icon:'HF', color:'#f59e0b', desc:'Open-source models (free)', tasks:['image_generation'] },
+  { id:'ffmpeg-compiler',    name:'FFmpeg (Local)',       icon:'F',  color:'#22c55e', desc:'Video compilation', tasks:['video_compilation'], noKey: true },
+];
+
+const TASK_LABELS = {
+  prompt_expansion: 'Expansão de Prompt (Etapa 1)',
+  storyboard:       'Storyboard (Etapa 2)',
+  image_generation: 'Geração de Imagens (Etapa 3)',
+  video_animation:  'Animação de Vídeo (Etapa 4)',
+  text_to_speech:   'Narração TTS (Etapa 5)',
+  music_generation: 'Música Instrumental (Etapa 6)',
+  video_compilation:'Compilação de Vídeo (Etapa 7)',
+};
+
+let apiData = {};   // { apiId: { configured, health, ... } }
+let defaults = {};
+
+// ── Init ───────────────────────────────────────────────────
+async function init() {
+  try {
+    const resp = await fetch('/api/config');
+    const data = await resp.json();
+    data.apis.forEach(a => { apiData[a.id] = a; });
+    defaults = data.defaults || {};
+    renderKeys();
+    renderDefaults();
+  } catch (e) {
+    console.error('Init failed:', e);
+  }
+}
+
+// ── Section switching ──────────────────────────────────────
+function switchSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById(`section-${name}`).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'status') loadStatus();
+  if (name === 'usage')  loadUsage();
+}
+
+// ── Keys section ───────────────────────────────────────────
+function renderKeys() {
+  const grid = document.getElementById('api-grid');
+  grid.innerHTML = API_DEFS.map(api => {
+    const info   = apiData[api.id] || {};
+    const health = info.health || {};
+    const dotClass = health.status === 'ok' ? 'ok' : health.status === 'down' ? 'error' : health.status === 'degraded' ? 'warn' : 'unknown';
+
+    return `<div class="api-card" id="card-${api.id}">
+      <div class="api-card-header">
+        <div class="api-icon" style="background:${api.color}22;color:${api.color}">${api.icon}</div>
+        <div>
+          <div class="api-name">${api.name}</div>
+          <div class="api-desc">${api.desc}</div>
+        </div>
+        <div class="status-dot ${dotClass}" title="Status: ${health.status || 'unknown'}"></div>
+      </div>
+      ${api.noKey ? `<div style="font-size:.8rem;color:var(--success)">✓ Ferramenta local — sem chave necessária</div>` : `
+      <div class="form-row">
+        <label>API Key</label>
+        ${info.configured
+          ? `<div class="masked-key">●●●●●●●● ${info.maskedKey || '****'}</div>
+             <div class="key-actions">
+               <button class="btn btn-ghost btn-sm" onclick="editKey('${api.id}')">✏️ Alterar</button>
+               <button class="btn btn-danger btn-sm" onclick="removeKey('${api.id}')">🗑 Remover</button>
+               <button class="btn btn-ghost btn-sm" onclick="pingApi('${api.id}')">📡 Testar</button>
+             </div>`
+          : `<div class="input-wrap">
+               <input type="password" id="key-${api.id}" placeholder="Cole sua chave aqui..." autocomplete="off">
+               <button class="btn btn-primary btn-sm" onclick="saveKey('${api.id}')">Salvar</button>
+             </div>
+             <div style="margin-top:.4rem;font-size:.75rem;color:var(--text-3)">
+               <a href="${getKeyUrl(api.id)}" target="_blank" style="color:var(--primary)">📎 Obter chave</a>
+             </div>`
+        }`}
+    </div>`;
+  }).join('');
+}
+
+function getKeyUrl(apiId) {
+  const urls = {
+    'google-gemini': 'https://aistudio.google.com/app/apikey',
+    'google-imagen': 'https://console.cloud.google.com/apis/credentials',
+    'google-tts':    'https://console.cloud.google.com/apis/credentials',
+    'openai-gpt':    'https://platform.openai.com/api-keys',
+    'openai-dalle':  'https://platform.openai.com/api-keys',
+    'openai-tts':    'https://platform.openai.com/api-keys',
+    'anthropic-claude':'https://console.anthropic.com/settings/keys',
+    'elevenlabs-tts': 'https://elevenlabs.io/settings/api-keys',
+    'stability-ai':  'https://platform.stability.ai/account/keys',
+    'runway-video':  'https://app.runwayml.com/settings',
+    'pika-labs':     'https://pika.art/settings',
+    'mureka-music':  'https://mureka.ai/developer',
+    'udio-music':    'https://www.udio.com/settings/api',
+    'replicate-models':'https://replicate.com/account/api-tokens',
+    'huggingface-models':'https://huggingface.co/settings/tokens',
+  };
+  return urls[apiId] || '#';
+}
+
+async function saveKey(apiId) {
+  const input = document.getElementById(`key-${apiId}`);
+  const key   = input?.value?.trim();
+  if (!key) return toast('Insira uma chave válida', 'error');
+  try {
+    await fetch(`/api/config/${apiId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiKey: key }) });
+    toast(`✓ Chave salva para ${API_DEFS.find(a=>a.id===apiId)?.name}`, 'success');
+    await init();
+    pingApi(apiId);
+  } catch (e) { toast('Erro ao salvar: ' + e.message, 'error'); }
+}
+
+async function removeKey(apiId) {
+  if (!confirm(`Remover chave de ${apiId}?`)) return;
+  await fetch(`/api/config/${apiId}`, { method: 'DELETE' });
+  toast('Chave removida', 'success');
+  await init();
+}
+
+function editKey(apiId) {
+  const card = document.getElementById(`card-${apiId}`);
+  const api  = API_DEFS.find(a => a.id === apiId);
+  const input = document.createElement('div');
+  input.innerHTML = `<div class="input-wrap"><input type="password" id="key-${apiId}" placeholder="Nova chave..." autocomplete="off"><button class="btn btn-primary btn-sm" onclick="saveKey('${apiId}')">Salvar</button></div>`;
+  card.querySelector('.masked-key').parentNode.replaceChild(input, card.querySelector('.masked-key'));
+}
+
+async function pingApi(apiId) {
+  toast(`Testando ${apiId}...`, 'success');
+  const resp   = await fetch(`/api/status/${apiId}/check`, { method: 'POST' });
+  const result = await resp.json();
+  const isOk   = result.status === 'ok';
+  toast(`${isOk ? '✓' : '✗'} ${apiId}: ${result.message} ${result.latency ? `(${result.latency}ms)` : ''}`, isOk ? 'success' : 'error');
+  await init();
+}
+
+// ── Defaults section ───────────────────────────────────────
+function renderDefaults() {
+  const tbody = document.getElementById('defaults-body');
+  tbody.innerHTML = Object.entries(TASK_LABELS).map(([task, label]) => {
+    const taskApis = API_DEFS.filter(a => a.tasks.includes(task) && !a.noKey);
+    const current  = defaults[task] || taskApis[0]?.id || '';
+    return `<tr>
+      <td>${label}</td>
+      <td><span class="masked-key">${current}</span></td>
+      <td><span style="color:var(--text-2);font-size:.8rem">${taskApis.length} opções</span></td>
+      <td>
+        <select onchange="setDefault('${task}', this.value)">
+          ${taskApis.map(a => `<option value="${a.id}" ${a.id===current?'selected':''}>${a.name}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function setDefault(task, apiId) {
+  await fetch(`/api/config/defaults/${task}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiId }) });
+  defaults[task] = apiId;
+  toast(`✓ Padrão definido: ${task} → ${apiId}`, 'success');
+  renderDefaults();
+}
+
+// ── Status section ─────────────────────────────────────────
+async function loadStatus() {
+  const resp = await fetch('/api/status');
+  const data = await resp.json();
+  const grid = document.getElementById('status-grid');
+  grid.innerHTML = API_DEFS.map(api => {
+    const h = data.statuses[api.id] || {};
+    const dotClass = h.status === 'ok' ? 'ok' : h.status === 'down' ? 'error' : h.status === 'degraded' ? 'warn' : 'unknown';
+    const checkedAt = h.checkedAt ? new Date(h.checkedAt).toLocaleTimeString('pt-BR') : '—';
+    return `<div class="status-card">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem">
+        <div class="status-dot ${dotClass}"></div>
+        <div class="status-card-title">${api.name}</div>
+      </div>
+      <div class="status-card-info">
+        Status: <strong style="color:${h.status==='ok'?'var(--success)':h.status==='down'?'var(--error)':'var(--warning)'}">${h.status || 'unknown'}</strong><br>
+        ${h.latency != null ? `Latência: <span class="latency">${h.latency}ms</span><br>` : ''}
+        ${h.message ? `Msg: ${h.message.slice(0,50)}<br>` : ''}
+        Verificado: ${checkedAt}
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:.6rem;width:100%" onclick="singleCheck('${api.id}')">📡 Verificar</button>
+    </div>`;
+  }).join('');
+  document.getElementById('status-last-check').textContent = `Última checagem: ${new Date().toLocaleTimeString('pt-BR')}`;
+}
+
+async function checkAll() {
+  toast('Verificando todas as APIs...', 'success');
+  await fetch('/api/status/check-all', { method: 'POST' });
+  await loadStatus();
+  toast('✓ Verificação completa', 'success');
+}
+
+async function singleCheck(apiId) {
+  const resp   = await fetch(`/api/status/${apiId}/check`, { method: 'POST' });
+  const result = await resp.json();
+  toast(`${result.status === 'ok' ? '✓' : '✗'} ${apiId}: ${result.message}`, result.status === 'ok' ? 'success' : 'error');
+  await loadStatus();
+}
+
+// ── Usage section ──────────────────────────────────────────
+async function loadUsage() {
+  const container = document.getElementById('usage-container');
+  const rows = await Promise.all(API_DEFS.map(async api => {
+    const resp  = await fetch(`/api/config/usage/${api.id}`);
+    const data  = await resp.json();
+    return { api, stats: data.stats };
+  }));
+  container.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+      <table>
+        <thead><tr><th>API</th><th>Total de Chamadas</th><th>Sucessos</th><th>Falhas</th><th>Latência Média</th></tr></thead>
+        <tbody>
+          ${rows.map(({ api, stats }) => `
+          <tr>
+            <td style="font-weight:600">${api.name}</td>
+            <td>${stats.calls}</td>
+            <td style="color:var(--success)">${stats.successes}</td>
+            <td style="color:var(--error)">${stats.failures}</td>
+            <td style="color:var(--accent);font-family:var(--mono)">${stats.avgDuration > 0 ? stats.avgDuration + 'ms' : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ── Toast ──────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = Object.assign(document.createElement('div'), {
+    className: `toast-item toast-${type}`, textContent: msg,
+  });
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+init();
+</script>
+</body>
+</html>
+
